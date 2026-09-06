@@ -1,6 +1,6 @@
 # JB Compass Platform
 
-[在线预览 GitHub Pages](https://evelyn77yu.github.io/JB-Compass-Event-Alerts/)
+[在线预览 GitHub Pages](https://evelyn77yu.github.io/RM-Wealth-Management-Platform/)
 
 ## 当前功能
 
