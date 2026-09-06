@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; background: #F4F3EF; }
+  * { box-sizing: border-box; }
+  a { color: #14483F; text-decoration: none; }
+  a:hover { color: #0D302A; text-decoration: underline; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #D8D5CD; border-radius: 6px; border: 3px solid #F4F3EF; }
+</style>
+</helmet>
+
+<div style="display:flex; min-height:100vh; background:#F4F3EF; font-family:'IBM Plex Sans',system-ui,sans-serif; color:#17181A; font-size:13px;">
+
+  <div style="width:224px; flex:0 0 224px; background:#101614; color:#E8E6E0; display:flex; flex-direction:column; padding:22px 18px; position:sticky; top:0; height:100vh;">
+    <div style="font-family:'Source Serif 4',serif; font-size:19px; letter-spacing:0.01em; color:#FFFFFF;">JB Compass</div>
+    <div style="font-size:10.5px; letter-spacing:0.13em; text-transform:uppercase; color:#7E8A85; margin-top:5px;">{{ tagline }}</div>
+
+    <div style="display:flex; flex-direction:column; gap:2px; margin-top:32px;">
+      <sc-for list="{{ nav }}" as="n" hint-placeholder-count="4">
+        <div onClick="{{ n.onClick }}" style="display:flex; align-items:center; justify-content:space-between; padding:8px 10px; border-radius:5px; cursor:pointer; font-size:12.5px; background:{{ n.bg }}; color:{{ n.color }};" style-hover="background:#1C2522;">
+          <span>{{ n.label }}</span>
+          <span style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:{{ n.countColor }};">{{ n.count }}</span>
+        </div>
+      </sc-for>
+      <div onClick="{{ openEvents }}" style="display:flex; align-items:center; justify-content:space-between; padding:8px 10px; border-radius:5px; cursor:pointer; font-size:12.5px; background:{{ eventsNavBg }}; color:{{ eventsNavColor }};" style-hover="background:#1C2522;">
+        <span>{{ navEvents }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:{{ eventsNavCountColor }};">{{ navEventsCount }}</span>
+      </div>
+    </div>
+
+    <div style="margin-top:auto; border-top:1px solid #23302C; padding-top:16px;">
+      <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#6E7A76;">{{ rmLabel }}</div>
+      <div style="font-family:'Source Serif 4',serif; font-size:15px; margin-top:6px; color:#FFFFFF;">Priscilla Ong</div>
+      <div style="font-size:11px; color:#8B9691; margin-top:2px;">{{ rmDesk }}</div>
+      <div style="display:flex; gap:14px; margin-top:14px; font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:#8B9691;">
+        <span>{{ bookClients }}</span><span>{{ bookPorts }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="flex:1; min-width:0; display:flex; flex-direction:column;">
+    <div onClick="{{ toggleLanguage }}" title="{{ languageTitle }}" style="position:fixed; top:16px; left:132px; z-index:20; display:flex; align-items:center; gap:5px; padding:4px; background:#1C2522; border:1px solid #314039; border-radius:5px; cursor:pointer; user-select:none;" style-hover="border-color:#7E8A85;">
+      <span style="padding:4px 8px; border-radius:3px; font-family:'IBM Plex Mono',monospace; font-size:10.5px; background:{{ languageEnBg }}; color:{{ languageEnColor }};">EN</span>
+      <span style="padding:4px 8px; border-radius:3px; font-family:'IBM Plex Mono',monospace; font-size:10.5px; background:{{ languageZhBg }}; color:{{ languageZhColor }};">中文</span>
+    </div>
+
+    <sc-if value="{{ isBrief }}" hint-placeholder-val="{{ true }}">
+      <div style="padding:30px 36px 14px 36px; border-bottom:1px solid #E3E0D9; background:#F4F3EF; position:sticky; top:0; z-index:5;">
+        <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:24px;">
+          <div>
+            <div style="font-size:10.5px; letter-spacing:0.14em; text-transform:uppercase; color:#8A8C90;">{{ dateLine }}</div>
+            <div style="font-family:'Source Serif 4',serif; font-size:30px; line-height:1.1; margin-top:7px;">{{ briefTitle }}</div>
+            <div style="color:#6C6E72; margin-top:7px; max-width:640px; text-wrap:pretty;">{{ briefIntro }}</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:7px; margin-top:20px;">
+          <sc-for list="{{ filters }}" as="f" hint-placeholder-count="5">
+            <div onClick="{{ f.onClick }}" style="padding:5px 12px; border-radius:20px; cursor:pointer; font-size:11.5px; border:1px solid {{ f.border }}; background:{{ f.bg }}; color:{{ f.color }};">{{ f.label }}</div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="padding:22px 36px 60px 36px; display:flex; flex-direction:column; gap:9px;">
+        <sc-if value="{{ isTopBrief }}" hint-placeholder-val="{{ true }}">
+        <sc-for list="{{ queue }}" as="q" hint-placeholder-count="8">
+          <div onClick="{{ q.onOpen }}" style="background:#FFFFFF; border:1px solid #E3E0D9; border-left:3px solid {{ q.levelColor }}; border-radius:4px; padding:16px 18px; cursor:pointer; display:grid; grid-template-columns:64px 1fr 250px; gap:20px;" style-hover="border-color:#C9C5BB; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+            <div>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:20px; color:#17181A;">{{ q.rankLabel }}</div>
+              <div style="font-size:10px; letter-spacing:0.07em; text-transform:uppercase; color:#8A8C90; margin-top:3px;">{{ q.sla }}</div>
+            </div>
+
+            <div style="min-width:0;">
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span style="display:inline-block; padding:2px 8px; border-radius:3px; font-size:10.5px; font-weight:500; letter-spacing:0.03em; background:{{ q.levelBg }}; color:{{ q.levelColor }}; border:1px solid {{ q.levelBorder }};">{{ q.levelName }}</span>
+                <span style="font-family:'Source Serif 4',serif; font-size:18px;">{{ q.name }}</span>
+                <span style="font-size:11px; color:#8A8C90;">{{ q.meta }}</span>
+                <span style="{{ q.statusStyle }}">{{ q.statusLabel }}</span>
+              </div>
+              <div style="margin-top:9px; color:#17181A; line-height:1.5; text-wrap:pretty;">{{ q.signal }}</div>
+              <div style="margin-top:7px; display:flex; gap:8px; align-items:baseline;">
+                <span style="flex:0 0 auto; font-size:10.5px; letter-spacing:0.07em; text-transform:uppercase; color:#9B7C3A; border:1px solid #E8DCC2; background:#FBF6E9; padding:1px 6px; border-radius:3px;">{{ mismatch }}</span>
+                <span style="color:#6C6E72; line-height:1.5;">{{ q.mismatch }}</span>
+              </div>
+              <div style="margin-top:7px; color:#6C6E72; line-height:1.5; text-wrap:pretty;">{{ q.whyNow }}</div>
+              <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:14px;">
+                <sc-for list="{{ q.visuals }}" as="v" hint-placeholder-count="3">
+                  <div style="border-top:1px solid #EDEAE3; padding-top:8px; min-width:0;">
+                    <div style="font-size:9.5px; color:#8A8C90; text-transform:uppercase; letter-spacing:0.06em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ v.label }}</div>
+                    <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; margin-top:4px;">{{ v.value }}</div>
+                    <div style="height:4px; background:#ECEAE4; margin-top:5px; border-radius:2px; overflow:hidden;">
+                      <div style="height:100%; width:{{ v.width }}; background:{{ v.color }}; border-radius:2px;"></div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="border-left:1px solid #EDEAE3; padding-left:18px; display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <div style="font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:#8A8C90;">{{ nextStep }}</div>
+                <div style="margin-top:6px; line-height:1.45;">{{ q.action }}</div>
+              </div>
+              <div style="margin-top:14px; display:flex; align-items:center; justify-content:space-between;">
+                <span></span>
+                <span style="font-size:11.5px; color:#14483F; border-bottom:1px solid #B9CCC6;">{{ q.openLabel }}</span>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+        </sc-if>
+        <sc-if value="{{ isAllClients }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase; color:#8A8C90; margin-bottom:2px;">{{ compactHint }}</div>
+          <div style="display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px;">
+            <sc-for list="{{ queue }}" as="q" hint-placeholder-count="20">
+              <div onClick="{{ q.onOpen }}" style="background:#FFFFFF; border:1px solid #E3E0D9; border-top:3px solid {{ q.levelColor }}; border-radius:4px; padding:13px 14px; cursor:pointer; min-height:154px; display:flex; flex-direction:column; justify-content:space-between;" style-hover="border-color:#C9C5BB; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+                <div><div style="display:flex; align-items:center; justify-content:space-between; gap:8px;"><span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#8A8C90;">{{ q.rankLabel }}</span><span style="display:inline-block; padding:2px 6px; border-radius:3px; font-size:9.5px; background:{{ q.levelBg }}; color:{{ q.levelColor }}; border:1px solid {{ q.levelBorder }};">{{ q.levelName }}</span></div><div style="font-family:'Source Serif 4',serif; font-size:16px; line-height:1.2; margin-top:10px;">{{ q.name }}</div><div style="font-size:10.5px; color:#8A8C90; margin-top:4px;">{{ q.meta }}</div></div>
+                <div><div style="font-size:11px; line-height:1.4; margin-top:10px;">{{ q.signal }}</div><div style="display:flex; justify-content:space-between; gap:8px; margin-top:9px; font-size:10px; color:#6C6E72;"><span>{{ q.sla }}</span><span style="color:#14483F;">{{ q.openLabel }}</span></div></div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isEvents }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:30px 36px 14px 36px; border-bottom:1px solid #E3E0D9; background:#F4F3EF; position:sticky; top:0; z-index:5;">
+        <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:24px;">
+          <div><div style="font-size:10.5px; letter-spacing:0.14em; text-transform:uppercase; color:#8A8C90;">{{ eventApproved }}</div><div style="font-family:'Source Serif 4',serif; font-size:30px; line-height:1.1; margin-top:7px;">{{ eventTitle }}</div><div style="color:#6C6E72; margin-top:7px; max-width:700px;">{{ eventSubtitle }}</div></div>
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#8A8C90;">{{ eventSources }}</div>
+        </div>
+      </div>
+      <div style="padding:22px 36px 70px 36px;">
+        <div style="max-width:1260px; margin:0 auto; display:flex; flex-direction:column; gap:18px;">
+          <div style="display:grid; grid-template-columns:minmax(0,1.16fr) minmax(320px,.84fr); gap:18px; align-items:stretch;">
+            <div style="background:#FFFFFF; border:1px solid #E3E0D9; border-radius:4px; padding:18px 20px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;"><div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ eventMap }}</div><span style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#8A8C90;">{{ navEventsCount }}</span></div>
+              <div style="position:relative; min-height:260px; margin-top:14px; border:1px solid #E3E0D9; border-radius:4px; overflow:hidden; background:#FAF9F5;"><img src="./assets/world-map.svg" alt="World map" style="width:100%; height:255px; object-fit:contain; opacity:0.16; filter:sepia(.12) hue-rotate(155deg) saturate(.65);"><div style="position:absolute; left:19%; top:37%; width:12px; height:12px; border-radius:50%; background:#B3261E; box-shadow:0 0 0 7px rgba(179,38,30,.13);"></div><div style="position:absolute; left:51%; top:29%; width:10px; height:10px; border-radius:50%; background:#14483F;"></div><div style="position:absolute; left:72%; top:57%; width:10px; height:10px; border-radius:50%; background:#9B7C3A;"></div><div style="position:absolute; left:12px; bottom:10px; color:#8A8C90; font-size:10px;">{{ eventMapHint }}</div></div>
+              <div style="display:flex; gap:7px; flex-wrap:wrap; margin-top:12px;"><sc-for list="{{ eventAlerts }}" as="e" hint-placeholder-count="3"><div onClick="{{ e.onSelect }}" style="padding:6px 9px; border:1px solid {{ e.border }}; border-radius:4px; background:{{ e.bg }}; color:{{ e.color }}; cursor:pointer; font-size:11px;">{{ e.date }} · {{ e.shortTitle }}</div></sc-for></div>
+            </div>
+            <div style="background:#FFFFFF; border:1px solid #E3E0D9; border-radius:4px; padding:20px 22px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:14px;"><div><div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ eventSelected }}</div><div style="font-family:'Source Serif 4',serif; font-size:22px; margin-top:7px;">{{ E.title }}</div><div style="font-size:11px; color:#8A8C90; margin-top:4px;">{{ E.date }} · {{ E.type }} · {{ E.severity }}</div></div><span style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#8A8C90;">{{ E.window }}</span></div>
+              <div style="margin-top:18px; line-height:1.6; text-wrap:pretty;">{{ E.desc }}</div>
+              <div style="margin-top:18px; padding:13px 14px; background:#FDFBF5; border:1px solid #EDE6D6; border-radius:4px;"><div style="font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:#9B7C3A;">{{ eventTransmission }}</div><div style="margin-top:7px; line-height:1.5;">{{ E.transmission }}</div></div>
+              <div style="margin-top:14px; padding-top:13px; border-top:1px solid #EDEAE3;"><div style="font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:#9B7C3A;">{{ eventNext }}</div><div style="margin-top:7px; line-height:1.5;">{{ E.next }}</div></div>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; align-items:stretch;">
+            <div style="background:#FFFFFF; border:1px solid #E3E0D9; border-radius:4px; padding:18px 18px;"><div style="font-family:'Source Serif 4',serif; font-size:18px;">{{ eventPath }}</div><div style="display:flex; flex-direction:column; gap:0; margin-top:14px;"><sc-for list="{{ E.path }}" as="p" hint-placeholder-count="4"><div style="border-left:1px solid #C9C5BB; padding:0 0 18px 14px; position:relative;"><span style="position:absolute; left:-5px; top:2px; width:9px; height:9px; border-radius:50%; background:{{ p.color }};"></span><div style="font-size:11.5px;">{{ p.label }}</div><div style="font-size:10.5px; color:#8A8C90; margin-top:4px;">{{ p.detail }}</div></div></sc-for></div></div>
+            <div style="background:#FFFFFF; border:1px solid #E3E0D9; border-radius:4px; padding:18px 18px;"><div style="display:flex; align-items:center; justify-content:space-between;"><div style="font-family:'Source Serif 4',serif; font-size:18px;">{{ eventRelated }}</div><span style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#8A8C90;">{{ E.clientCount }} clients</span></div><div style="font-size:11px; color:#8A8C90; margin-top:5px;">{{ eventReview }}</div><div style="display:flex; flex-direction:column; gap:8px; margin-top:15px;"><sc-for list="{{ eventClients }}" as="c" hint-placeholder-count="3"><div onClick="{{ c.onOpen }}" style="border:1px solid #E3E0D9; border-left:3px solid {{ c.levelColor }}; border-radius:4px; padding:12px 12px; cursor:pointer;" style-hover="border-color:#C9C5BB; box-shadow:0 1px 3px rgba(0,0,0,0.05);"><div style="display:flex; align-items:center; justify-content:space-between; gap:8px;"><span style="font-family:'Source Serif 4',serif; font-size:15px;">{{ c.name }}</span><span style="font-size:10px; color:{{ c.levelColor }};">{{ c.levelName }}</span></div><div style="font-size:11px; line-height:1.45; margin-top:6px;">{{ c.signal }}</div><div style="font-size:10px; color:#14483F; margin-top:8px;">{{ eventOpenClient }}</div></div></sc-for></div></div>
+            <div style="background:#FFFFFF; border:1px solid #E3E0D9; border-radius:4px; padding:18px 18px;"><div style="display:flex; align-items:center; justify-content:space-between; gap:10px;"><div style="font-family:'Source Serif 4',serif; font-size:18px;">{{ notesT }}</div><span style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#8A8C90;">{{ eventNotesCount }} notes</span></div><div style="display:flex; flex-direction:column; gap:12px; margin-top:12px;"><sc-for list="{{ eventNotes }}" as="n" hint-placeholder-count="3"><div style="border-top:1px solid #EDEAE3; padding-top:9px;"><div style="font-size:10px; color:#8A8C90;">{{ n.client }} · {{ n.meta }}</div><div style="font-size:11px; line-height:1.48; margin-top:5px; color:#3D3F43; text-wrap:pretty;">{{ n.text }}</div></div></sc-for></div></div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isClient }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:26px 36px 0 36px; border-bottom:1px solid #E3E0D9; background:#F4F3EF; position:sticky; top:0; z-index:5;">
+        <div onClick="{{ back }}" style="font-size:11.5px; color:#14483F; cursor:pointer; display:inline-block;">{{ backBrief }}</div>
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:30px; margin-top:12px;">
+          <div>
+            <div style="display:flex; align-items:center; gap:11px;">
+              <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:#8A8C90;">{{ C.rankLabel }} · {{ C.sla }}</span>
+              <span style="display:inline-block; padding:2px 8px; border-radius:3px; font-size:10.5px; white-space:nowrap; background:{{ C.levelBg }}; color:{{ C.levelColor }}; border:1px solid {{ C.levelBorder }};">{{ C.levelName }}</span>
+            </div>
+            <div style="font-family:'Source Serif 4',serif; font-size:30px; line-height:1.15; margin-top:8px;">{{ C.name }}</div>
+            <div style="color:#6C6E72; margin-top:6px;">{{ C.subline }}</div>
+          </div>
+          <div style="display:flex; gap:26px; padding-top:8px;">
+            <sc-for list="{{ C.kpis }}" as="k" hint-placeholder-count="4">
+              <div style="text-align:right;">
+                <div style="font-family:'IBM Plex Mono',monospace; font-size:19px; color:{{ k.color }};">{{ k.value }}</div>
+                <div style="font-size:10px; letter-spacing:0.09em; text-transform:uppercase; color:#8A8C90; margin-top:3px;">{{ k.label }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display:flex; gap:22px; margin-top:20px;">
+          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+            <div onClick="{{ t.onClick }}" style="padding-bottom:10px; cursor:pointer; font-size:12.5px; border-bottom:2px solid {{ t.border }}; color:{{ t.color }};">{{ t.label }}</div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="padding:24px 36px 70px 36px;">
+
+        <sc-if value="{{ tabBrief }}" hint-placeholder-val="{{ true }}">
+          <div style="max-width:1180px; margin:0 auto 30px;">
+            <div style="display:grid; grid-template-columns:minmax(0,1.04fr) minmax(310px,0.96fr); gap:20px; align-items:stretch;">
+              <div style="background:#FFFFFF; border:1px solid #E3E0D9; border-radius:6px; padding:28px 30px; min-height:274px; display:flex; flex-direction:column; justify-content:space-between;">
+                <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:20px;">
+                  <div style="min-width:0;">
+                    <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ clientCard }}</div>
+                    <div style="font-family:'Source Serif 4',serif; font-size:31px; line-height:1.12; margin-top:9px; text-wrap:pretty;">{{ C.name }}</div>
+                    <div style="color:#6C6E72; margin-top:6px;">{{ C.subline }}</div>
+                  </div>
+                  <span style="flex:0 0 auto; padding:4px 9px; border-radius:3px; font-size:10px; letter-spacing:0.08em; text-transform:uppercase; background:{{ C.levelBg }}; color:{{ C.levelColor }}; border:1px solid {{ C.levelBorder }};">{{ C.levelName }}</span>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:30px;">
+                  <sc-for list="{{ C.kpis }}" as="k" hint-placeholder-count="4">
+                    <div style="border-top:1px solid #EDEAE3; padding-top:11px; min-width:0;">
+                      <div style="font-size:10px; color:#8A8C90; letter-spacing:0.06em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ k.label }}</div>
+                      <div style="font-family:'IBM Plex Mono',monospace; font-size:20px; color:{{ k.color }}; margin-top:6px; white-space:nowrap;">{{ k.value }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="position:relative; overflow:hidden; background:#FDFBF5; border:1px solid #E3E0D9; border-radius:6px; padding:23px 24px 20px; min-height:274px;">
+                <img src="./assets/world-map.svg" alt="" style="position:absolute; right:-16px; top:38px; width:88%; opacity:0.08; pointer-events:none;">
+                <div style="position:relative; z-index:1; display:flex; justify-content:space-between; align-items:baseline; gap:12px;">
+                  <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ snapT }}</div>
+                  <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#9B9DA1;">5 points</div>
+                </div>
+                <div style="position:relative; z-index:1; display:flex; align-items:flex-end; gap:10px; height:152px; margin-top:13px; padding:0 5px;">
+                  <sc-for list="{{ C.snapshots }}" as="s" hint-placeholder-count="5">
+                    <div style="flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; min-width:0;">
+                      <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#6C6E72;">{{ s.value }}</div>
+                      <div style="width:100%; max-width:38px; margin-top:5px; background:{{ s.bar }}; height:{{ s.h }}; border-radius:2px 2px 0 0;"></div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="position:relative; z-index:1; display:flex; gap:10px; padding:0 5px; margin-top:6px;">
+                  <sc-for list="{{ C.snapshots }}" as="s" hint-placeholder-count="5">
+                    <div style="flex:1; text-align:center; font-size:9.5px; color:#9B9DA1;">{{ s.date }}</div>
+                  </sc-for>
+                </div>
+                <div style="position:relative; z-index:1; margin-top:12px; padding-top:11px; border-top:1px solid #E8E2D6; color:#6C6E72; line-height:1.45; font-size:11px;">{{ C.snapshotNote }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:16px; background:#FFFFFF; border:1px solid #E3E0D9; border-left:3px solid #9B7C3A; border-radius:6px; padding:15px 20px; display:grid; grid-template-columns:150px 1fr; gap:20px; align-items:start;">
+            <div>
+              <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#9B7C3A;">{{ notesT }}</div>
+              <div style="font-size:10.5px; color:#8A8C90; margin-top:5px;">RM context · {{ C.notes.length }} notes</div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px;">
+              <sc-for list="{{ C.notes }}" as="n" hint-placeholder-count="2">
+                <div style="min-width:0;">
+                  <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#8A8C90;">{{ n.meta }}</div>
+                  <div style="margin-top:5px; line-height:1.48; color:#3D3F43; text-wrap:pretty;">{{ n.text }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr; gap:22px; align-items:start; max-width:1180px; margin:0 auto;">
+            <div style="background:#FFFFFF; border:1px solid #E3E0D9; border-radius:4px;">
+              <div style="padding:20px 24px; border-bottom:1px solid #EDEAE3;">
+                <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ whyNow }}</div>
+                <div style="margin-top:11px; display:flex; flex-direction:column; gap:9px;">
+                  <sc-for list="{{ C.whyNow }}" as="w" hint-placeholder-count="3">
+                    <div style="display:flex; gap:11px; line-height:1.55;">
+                      <span style="flex:0 0 5px; height:5px; width:5px; border-radius:50%; background:{{ C.levelColor }}; margin-top:8px;"></span>
+                      <span style="text-wrap:pretty;">{{ w.text }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="padding:20px 24px; border-bottom:1px solid #EDEAE3; background:#FDFBF5;">
+                <div style="display:flex; align-items:center; gap:9px;">
+                  <span style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#9B7C3A;">{{ mismatch }}</span>
+                  <span style="font-size:11px; color:#9B7C3A; border:1px solid #E8DCC2; padding:1px 6px; border-radius:3px;">{{ C.mismatchType }}</span>
+                </div>
+                <div style="font-family:'Source Serif 4',serif; font-size:17px; margin-top:10px; line-height:1.4; text-wrap:pretty;">{{ C.mismatchTitle }}</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;">
+                  <div style="border:1px solid #EDE6D6; border-radius:4px; padding:12px 14px; background:#FFFFFF;">
+                    <div style="font-size:10px; letter-spacing:0.09em; text-transform:uppercase; color:#8A8C90;">{{ intentCol }}</div>
+                    <div style="margin-top:7px; line-height:1.5;">{{ C.mismatchIntent }}</div>
+                  </div>
+                  <div style="border:1px solid #EDE6D6; border-radius:4px; padding:12px 14px; background:#FFFFFF;">
+                    <div style="font-size:10px; letter-spacing:0.09em; text-transform:uppercase; color:#8A8C90;">{{ realityCol }}</div>
+                    <div style="margin-top:7px; line-height:1.5;">{{ C.mismatchReality }}</div>
+                  </div>
+                </div>
+                <div style="margin-top:12px; font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:#6C6E72;">{{ C.mismatchImpact }}</div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr;">
+                <div style="padding:20px 24px; border-right:1px solid #EDEAE3;">
+                  <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ confirmT }}</div>
+                  <div style="margin-top:11px; display:flex; flex-direction:column; gap:8px;">
+                    <sc-for list="{{ C.confirm }}" as="c" hint-placeholder-count="2">
+                      <div style="display:flex; gap:9px; line-height:1.5; color:#6C6E72;">
+                        <span style="flex:0 0 auto; color:#B0B2B6;">?</span><span>{{ c.text }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+                <div style="padding:20px 24px;">
+                  <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ nextT }}</div>
+                  <div style="margin-top:11px; display:flex; flex-direction:column; gap:8px;">
+                    <sc-for list="{{ C.next }}" as="n" hint-placeholder-count="3">
+                      <div style="display:flex; gap:9px; line-height:1.5;">
+                        <span style="flex:0 0 auto; color:#14483F;">→</span><span>{{ n.text }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </div>
+
+              <div style="padding:15px 24px; border-top:1px solid #EDEAE3; background:#FAF9F5; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
+                <div style="display:flex; gap:7px; flex-wrap:wrap;">
+                  <sc-for list="{{ C.actions }}" as="a" hint-placeholder-count="5">
+                    <div onClick="{{ a.onClick }}" style="padding:7px 13px; border-radius:4px; cursor:pointer; font-size:12px; border:1px solid {{ a.border }}; background:{{ a.bg }}; color:{{ a.color }};" style-hover="border-color:#14483F;">{{ a.label }}</div>
+                  </sc-for>
+                </div>
+                <div onClick="{{ C.openPassport }}" style="font-size:12px; color:#14483F; cursor:pointer; border-bottom:1px solid #B9CCC6;">{{ openPassport }}</div>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <div style="background:#FFFFFF; border:1px solid #E3E0D9; border-radius:4px; padding:18px 20px;">
+                <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ clientCard }}</div>
+                <div style="margin-top:12px; display:flex; flex-direction:column; gap:9px;">
+                  <sc-for list="{{ C.profileRows }}" as="p" hint-placeholder-count="7">
+                    <div style="display:flex; justify-content:space-between; gap:14px; line-height:1.45;">
+                      <span style="color:#8A8C90; flex:0 0 108px;">{{ p.label }}</span>
+                      <span style="text-align:right; text-wrap:pretty;">{{ p.value }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="background:#FFFFFF; border:1px solid #E3E0D9; border-radius:4px; padding:18px 20px;">
+                <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ notesT }}</div>
+                <div style="margin-top:12px; display:flex; flex-direction:column; gap:14px;">
+                  <sc-for list="{{ C.notes }}" as="n" hint-placeholder-count="2">
+                    <div>
+                      <div style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:#8A8C90;">{{ n.meta }}</div>
+                      <div style="margin-top:5px; line-height:1.55; color:#3D3F43; text-wrap:pretty;">{{ n.text }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ tabPositions }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid; grid-template-columns:1fr 336px; gap:22px; align-items:start;">
+            <div style="background:#FFFFFF; border:1px solid #E3E0D9; border-radius:4px;">
+              <div style="padding:18px 22px; border-bottom:1px solid #EDEAE3; display:flex; align-items:baseline; justify-content:space-between;">
+                <div style="font-family:'Source Serif 4',serif; font-size:17px;">{{ posT }}</div>
+                <div style="font-size:11px; color:#8A8C90;">{{ C.positionsNote }}</div>
+              </div>
+              <div style="display:flex; padding:10px 22px; border-bottom:1px solid #EDEAE3; font-size:10px; letter-spacing:0.08em; text-transform:uppercase; color:#8A8C90;">
+                <div style="flex:1;">{{ thInstrument }}</div>
+                <div style="flex:0 0 92px;">{{ thClass }}</div>
+                <div style="flex:0 0 64px; text-align:right;">{{ thWeight }}</div>
+                <div style="flex:0 0 82px; text-align:right;">{{ thValue }}</div>
+                <div style="flex:0 0 74px; text-align:right;">{{ thPnl }}</div>
+                <div style="flex:0 0 96px; text-align:right;">{{ thLiq }}</div>
+                <div style="flex:0 0 60px; text-align:right;">{{ thAdv }}</div>
+              </div>
+              <sc-for list="{{ C.holdings }}" as="h" hint-placeholder-count="9">
+                <div style="padding:11px 22px; border-bottom:1px solid #F2F0EA;">
+                  <div style="display:flex; align-items:baseline;">
+                    <div style="flex:1; padding-right:12px; text-wrap:pretty;">{{ h.name }}</div>
+                    <div style="flex:0 0 92px; color:#6C6E72; font-size:11.5px;">{{ h.cls }}</div>
+                    <div style="flex:0 0 64px; text-align:right; font-family:'IBM Plex Mono',monospace;">{{ h.w }}</div>
+                    <div style="flex:0 0 82px; text-align:right; font-family:'IBM Plex Mono',monospace;">{{ h.usd }}</div>
+                    <div style="flex:0 0 74px; text-align:right; font-family:'IBM Plex Mono',monospace; color:{{ h.pnlColor }};">{{ h.pnl }}</div>
+                    <div style="flex:0 0 96px; text-align:right; font-size:11.5px; color:{{ h.liqColor }};">{{ h.liq }}</div>
+                    <div style="flex:0 0 60px; text-align:right; font-family:'IBM Plex Mono',monospace; color:#6C6E72;">{{ h.adv }}</div>
+                  </div>
+                  <sc-if value="{{ h.hasFlag }}" hint-placeholder-val="{{ false }}">
+                    <div style="margin-top:6px; font-size:11px; color:{{ h.flagColor }};">{{ h.flag }}</div>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <sc-if value="{{ C.hasFacility }}" hint-placeholder-val="{{ false }}">
+                <div style="background:#FFFFFF; border:1px solid #E3E0D9; border-radius:4px; padding:18px 20px;">
+                  <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ collateral }} · {{ C.facility.id }}</div>
+                  <div style="margin-top:6px; color:#6C6E72;">{{ C.facility.summary }}</div>
+                  <div style="margin-top:16px; display:flex; flex-direction:column; gap:8px;">
+                    <sc-for list="{{ C.facility.series }}" as="f" hint-placeholder-count="5">
+                      <div>
+                        <div style="display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:#6C6E72;">
+                          <span>{{ f.date }}</span><span style="color:{{ f.color }};">{{ f.ltv }}</span>
+                        </div>
+                        <div style="position:relative; height:7px; background:#F0EEE8; border-radius:2px; margin-top:4px;">
+                          <div style="position:absolute; left:0; top:0; bottom:0; width:{{ f.w }}; background:{{ f.color }}; border-radius:2px;"></div>
+                          <div style="position:absolute; top:-2px; bottom:-2px; left:{{ C.facility.triggerLeft }}; width:1px; background:#B3261E;"></div>
+                        </div>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <div style="margin-top:12px; font-size:11px; color:#B3261E;">{{ C.facility.triggerNote }}</div>
+                </div>
+              </sc-if>
+
+              <div style="background:#FFFFFF; border:1px solid #E3E0D9; border-radius:4px; padding:18px 20px;">
+                <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ ladderT }}</div>
+                <div style="margin-top:14px; display:flex; height:10px; border-radius:2px; overflow:hidden;">
+                  <sc-for list="{{ C.ladder }}" as="l" hint-placeholder-count="3">
+                    <div style="width:{{ l.w }}; background:{{ l.color }};"></div>
+                  </sc-for>
+                </div>
+                <div style="margin-top:12px; display:flex; flex-direction:column; gap:7px;">
+                  <sc-for list="{{ C.ladder }}" as="l" hint-placeholder-count="3">
+                    <div style="display:flex; align-items:center; gap:9px;">
+                      <span style="width:8px; height:8px; border-radius:2px; background:{{ l.color }};"></span>
+                      <span style="flex:1;">{{ l.label }}</span>
+                      <span style="font-family:'IBM Plex Mono',monospace; color:#6C6E72;">{{ l.value }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="background:#FFFFFF; border:1px solid #E3E0D9; border-radius:4px; padding:18px 20px;">
+                <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ needsT }}</div>
+                <div style="margin-top:12px; display:flex; flex-direction:column; gap:12px;">
+                  <sc-for list="{{ C.needs }}" as="n" hint-placeholder-count="2">
+                    <div>
+                      <div style="display:flex; justify-content:space-between; gap:10px;">
+                        <span style="text-wrap:pretty;">{{ n.label }}</span>
+                        <span style="font-family:'IBM Plex Mono',monospace; white-space:nowrap;">{{ n.amount }}</span>
+                      </div>
+                      <div style="margin-top:4px; font-size:11px; color:#8A8C90;">{{ n.meta }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ tabScenario }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid; grid-template-columns:250px 1fr; gap:22px; align-items:start;">
+            <div style="background:#FFFFFF; border:1px solid #E3E0D9; border-radius:4px; padding:16px 18px;">
+              <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ scenT }}</div>
+              <div style="margin-top:12px; display:flex; flex-direction:column; gap:6px;">
+                <sc-for list="{{ scenarioList }}" as="s" hint-placeholder-count="4">
+                  <div onClick="{{ s.onClick }}" style="padding:10px 12px; border-radius:4px; cursor:pointer; border:1px solid {{ s.border }}; background:{{ s.bg }};">
+                    <div style="color:{{ s.color }};">{{ s.label }}</div>
+                    <div style="font-size:11px; color:#8A8C90; margin-top:3px; line-height:1.4;">{{ s.sub }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="margin-top:14px; padding-top:12px; border-top:1px solid #EDEAE3; font-size:11px; color:#8A8C90; line-height:1.5;">{{ scenNote }}</div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <div style="background:#FFFFFF; border:1px solid #E3E0D9; border-radius:4px; padding:20px 24px;">
+                <div style="font-family:'Source Serif 4',serif; font-size:19px;">{{ S.title }}</div>
+                <div style="color:#6C6E72; margin-top:6px; line-height:1.5; text-wrap:pretty;">{{ S.desc }}</div>
+                <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:20px;">
+                  <sc-for list="{{ S.metrics }}" as="m" hint-placeholder-count="4">
+                    <div style="border:1px solid #EDEAE3; border-radius:4px; padding:13px 14px;">
+                      <div style="font-size:10px; letter-spacing:0.08em; text-transform:uppercase; color:#8A8C90;">{{ m.label }}</div>
+                      <div style="font-family:'IBM Plex Mono',monospace; font-size:20px; margin-top:8px; color:{{ m.color }};">{{ m.value }}</div>
+                      <div style="font-size:11px; color:#8A8C90; margin-top:4px;">{{ m.sub }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                <div style="background:#FFFFFF; border:1px solid #E3E0D9; border-radius:4px; padding:18px 20px;">
+                  <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ posImpact }}</div>
+                  <div style="margin-top:12px; display:flex; flex-direction:column; gap:9px;">
+                    <sc-for list="{{ S.moves }}" as="m" hint-placeholder-count="4">
+                      <div style="display:flex; justify-content:space-between; gap:12px; align-items:baseline;">
+                        <span style="flex:1; text-wrap:pretty;">{{ m.name }}</span>
+                        <span style="font-family:'IBM Plex Mono',monospace; color:{{ m.color }};">{{ m.pct }}</span>
+                        <span style="font-family:'IBM Plex Mono',monospace; color:#8A8C90; flex:0 0 78px; text-align:right;">{{ m.delta }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+                <div style="background:#FFFFFF; border:1px solid #E3E0D9; border-radius:4px; padding:18px 20px;">
+                  <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ meansT }}</div>
+                  <div style="margin-top:12px; display:flex; flex-direction:column; gap:9px;">
+                    <sc-for list="{{ S.implications }}" as="i" hint-placeholder-count="3">
+                      <div style="display:flex; gap:9px; line-height:1.55;">
+                        <span style="flex:0 0 auto; color:{{ i.color }};">•</span><span style="text-wrap:pretty;">{{ i.text }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <div style="margin-top:14px; padding-top:12px; border-top:1px solid #EDEAE3; font-size:11px; color:#8A8C90; line-height:1.5;">{{ S.assumption }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ tabMeeting }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid; grid-template-columns:1fr 320px; gap:22px; align-items:start;">
+            <div style="background:#FFFFFF; border:1px solid #E3E0D9; border-radius:4px;">
+              <div style="padding:16px 24px; border-bottom:1px solid #EDEAE3; display:flex; align-items:center; justify-content:space-between;">
+                <div>
+                  <div style="font-family:'Source Serif 4',serif; font-size:17px;">{{ meetT }}</div>
+                  <div style="font-size:11px; color:#8A8C90; margin-top:3px;">{{ meetSub }}</div>
+                </div>
+                <div style="display:flex; gap:7px;">
+                  <div onClick="{{ M.onEdit }}" style="padding:6px 12px; border:1px solid #D6D2C8; border-radius:4px; cursor:pointer; font-size:12px; white-space:nowrap; background:#FFFFFF;" style-hover="border-color:#14483F;">{{ M.editLabel }}</div>
+                  <div onClick="{{ M.onApprove }}" style="padding:6px 12px; border-radius:4px; cursor:pointer; font-size:12px; white-space:nowrap; border:1px solid {{ M.approveBorder }}; background:{{ M.approveBg }}; color:{{ M.approveColor }};">{{ M.approveLabel }}</div>
+                </div>
+              </div>
+              <div style="padding:22px 24px; display:flex; flex-direction:column; gap:22px;">
+                <sc-for list="{{ M.blocks }}" as="b" hint-placeholder-count="5">
+                  <div>
+                    <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ b.title }}</div>
+                    <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+                      <sc-for list="{{ b.lines }}" as="l" hint-placeholder-count="3">
+                        <div style="line-height:1.6; color:#25272A; border-left:2px solid {{ b.rule }}; padding-left:12px; text-wrap:pretty;">{{ l.text }}</div>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <div style="background:#FFFFFF; border:1px solid #E3E0D9; border-radius:4px; padding:18px 20px;">
+                <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ checkT }}</div>
+                <div style="margin-top:12px; display:flex; flex-direction:column; gap:9px;">
+                  <sc-for list="{{ M.checks }}" as="c" hint-placeholder-count="4">
+                    <div style="display:flex; gap:9px; align-items:baseline;">
+                      <span style="flex:0 0 auto; color:#14483F;">✓</span>
+                      <span style="flex:1; line-height:1.45;">{{ c.text }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="margin-top:13px; padding-top:12px; border-top:1px solid #EDEAE3; font-size:11px; color:#6C6E72; line-height:1.5;">{{ checkNote }}</div>
+              </div>
+              <div style="background:#FFFFFF; border:1px solid #E3E0D9; border-radius:4px; padding:18px 20px;">
+                <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ guardT }}</div>
+                <div style="margin-top:12px; display:flex; flex-direction:column; gap:9px;">
+                  <sc-for list="{{ M.guards }}" as="g" hint-placeholder-count="4">
+                    <div style="display:flex; gap:9px; align-items:baseline; color:#6C6E72;">
+                      <span style="flex:0 0 auto; color:#B0B2B6;">—</span><span style="flex:1; line-height:1.45;">{{ g.text }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+      </div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ drawerOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed; inset:0; background:rgba(16,22,20,0.28); z-index:40;" onClick="{{ closeDrawer }}"></div>
+  </sc-if>
+  <sc-if value="{{ drawerOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed; top:0; right:0; bottom:0; width:470px; background:#FFFFFF; border-left:1px solid #DCD8CF; z-index:41; display:flex; flex-direction:column; box-shadow:-14px 0 40px rgba(16,22,20,0.13);">
+      <div style="padding:22px 26px 18px 26px; border-bottom:1px solid #EDEAE3;">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <span style="font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:#8A8C90;">{{ D.rankLabel }} · {{ D.sla }}</span>
+          <span onClick="{{ closeDrawer }}" style="cursor:pointer; color:#8A8C90; font-size:15px;">✕</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; margin-top:11px;">
+          <span style="display:inline-block; padding:2px 8px; border-radius:3px; font-size:10.5px; background:{{ D.levelBg }}; color:{{ D.levelColor }}; border:1px solid {{ D.levelBorder }};">{{ D.levelName }}</span>
+          <span style="font-size:11px; color:#8A8C90;">{{ riskProfile }}: {{ D.profile }}</span>
+        </div>
+        <div style="font-family:'Source Serif 4',serif; font-size:24px; margin-top:9px;">{{ D.name }}</div>
+        <div style="color:#6C6E72; margin-top:5px;">{{ D.subline }}</div>
+      </div>
+
+      <div style="flex:1; overflow-y:auto; padding:20px 26px 24px 26px; display:flex; flex-direction:column; gap:20px;">
+        <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px;">
+          <sc-for list="{{ D.kpis }}" as="k" hint-placeholder-count="4">
+            <div style="border:1px solid #E3E0D9; border-radius:4px; padding:11px 12px; background:#FFFFFF; min-width:0;">
+              <div style="font-size:9.5px; letter-spacing:0.06em; text-transform:uppercase; color:#8A8C90; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ k.label }}</div>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:15px; color:{{ k.color }}; margin-top:6px; white-space:nowrap;">{{ k.value }}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{ D.hasChart }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#FDFBF5; border:1px solid #EDE6D6; border-radius:4px; padding:13px 14px;">
+            <div style="display:flex; align-items:baseline; justify-content:space-between; gap:10px;"><div style="font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase; color:#8A8C90;">{{ snapT }}</div><span style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#9B9DA1;">{{ D.snapshotCount }} points</span></div>
+            <div style="display:flex; align-items:flex-end; gap:8px; height:102px; margin-top:11px;">
+              <sc-for list="{{ D.snapshots }}" as="s" hint-placeholder-count="5">
+                <div style="flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; min-width:0;"><div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; color:#6C6E72;">{{ s.value }}</div><div style="width:100%; max-width:28px; margin-top:4px; background:{{ s.bar }}; height:{{ s.h }}; border-radius:2px 2px 0 0;"></div></div>
+              </sc-for>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:5px;"><sc-for list="{{ D.snapshots }}" as="s" hint-placeholder-count="5"><div style="flex:1; text-align:center; font-size:9px; color:#9B9DA1;">{{ s.date }}</div></sc-for></div>
+            <div style="margin-top:10px; padding-top:9px; border-top:1px solid #E8E2D6; color:#6C6E72; line-height:1.45; font-size:10.5px;">{{ D.snapshotNote }}</div>
+          </div>
+        </sc-if>
+
+        <div>
+          <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ whyNow }}</div>
+          <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+            <sc-for list="{{ D.whyNow }}" as="w" hint-placeholder-count="3">
+              <div style="display:flex; gap:10px; line-height:1.55;">
+                <span style="flex:0 0 5px; width:5px; height:5px; border-radius:50%; background:{{ D.levelColor }}; margin-top:8px;"></span>
+                <span style="text-wrap:pretty;">{{ w.text }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="background:#FDFBF5; border:1px solid #EDE6D6; border-radius:4px; padding:14px 16px;">
+          <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#9B7C3A;">{{ mismatch }} · {{ D.mismatchType }}</div>
+          <div style="margin-top:8px; line-height:1.55; text-wrap:pretty;">{{ D.mismatchTitle }}</div>
+        </div>
+        <div>
+          <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ confirmT }}</div>
+          <div style="margin-top:10px; display:flex; flex-direction:column; gap:7px;">
+            <sc-for list="{{ D.confirm }}" as="c" hint-placeholder-count="2">
+              <div style="display:flex; gap:9px; color:#6C6E72; line-height:1.5;"><span style="color:#B0B2B6;">?</span><span>{{ c.text }}</span></div>
+            </sc-for>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ nextT }}</div>
+          <div style="margin-top:10px; display:flex; flex-direction:column; gap:7px;">
+            <sc-for list="{{ D.next }}" as="n" hint-placeholder-count="2">
+              <div style="display:flex; gap:9px; line-height:1.5;"><span style="color:#14483F;">→</span><span>{{ n.text }}</span></div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding:14px 26px; border-top:1px solid #EDEAE3; background:#FAF9F5; display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <sc-for list="{{ D.actions }}" as="a" hint-placeholder-count="5">
+            <div onClick="{{ a.onClick }}" style="padding:6px 11px; border-radius:4px; cursor:pointer; font-size:11.5px; border:1px solid {{ a.border }}; background:{{ a.bg }}; color:{{ a.color }};">{{ a.label }}</div>
+          </sc-for>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <div onClick="{{ D.onPassport }}" style="flex:1; text-align:center; padding:9px; border:1px solid #D6D2C8; border-radius:4px; cursor:pointer; font-size:12px;" style-hover="border-color:#14483F;">{{ passportT }}</div>
+          <div onClick="{{ D.onOpenFull }}" style="flex:1; text-align:center; padding:9px; border-radius:4px; cursor:pointer; font-size:12px; background:{{ D.fullBg }}; color:{{ D.fullColor }}; border:1px solid {{ D.fullBorder }};">{{ D.fullLabel }}</div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ passportOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed; inset:0; background:rgba(16,22,20,0.4); z-index:60; display:flex; align-items:center; justify-content:center; padding:44px;" onClick="{{ closePassport }}">
+      <div style="width:820px; max-height:100%; overflow-y:auto; background:#FFFFFF; border-radius:5px; border:1px solid #DCD8CF;" onClick="{{ stop }}">
+        <div style="padding:22px 28px; border-bottom:1px solid #EDEAE3; display:flex; align-items:flex-start; justify-content:space-between; gap:20px;">
+          <div>
+            <div style="font-size:10.5px; letter-spacing:0.14em; text-transform:uppercase; color:#8A8C90;">{{ passportT }}</div>
+            <div style="font-family:'Source Serif 4',serif; font-size:22px; margin-top:7px; text-wrap:pretty;">{{ P.rule }}</div>
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#8A8C90; margin-top:6px;">{{ P.meta }}</div>
+          </div>
+          <span onClick="{{ closePassport }}" style="cursor:pointer; color:#8A8C90; font-size:16px;">✕</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr;">
+          <div style="padding:22px 28px; border-right:1px solid #EDEAE3; border-bottom:1px solid #EDEAE3;">
+            <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ eventsT }}</div>
+            <div style="margin-top:11px; display:flex; flex-direction:column; gap:10px;">
+              <sc-for list="{{ P.events }}" as="e" hint-placeholder-count="2">
+                <div>
+                  <div style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:#8A8C90;">{{ e.date }} · {{ e.severity }}</div>
+                  <div style="margin-top:4px; line-height:1.5; text-wrap:pretty;">{{ e.text }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="padding:22px 28px; border-bottom:1px solid #EDEAE3;">
+            <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ govT }}</div>
+            <div style="margin-top:11px; display:flex; flex-direction:column; gap:8px;">
+              <sc-for list="{{ P.governance }}" as="g" hint-placeholder-count="3">
+                <div style="line-height:1.5; color:#3D3F43; text-wrap:pretty;">{{ g.text }}</div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr;">
+          <div style="padding:22px 28px; border-right:1px solid #EDEAE3; border-bottom:1px solid #EDEAE3; background:#FDFBF5;">
+            <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#9B7C3A;">{{ uncT }}</div>
+            <div style="margin-top:11px; display:flex; flex-direction:column; gap:8px;">
+              <sc-for list="{{ P.uncertainty }}" as="u" hint-placeholder-count="2">
+                <div style="line-height:1.5; color:#3D3F43; text-wrap:pretty;">{{ u.text }}</div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="padding:22px 28px; border-bottom:1px solid #EDEAE3;">
+            <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ boundT }}</div>
+            <div style="margin-top:11px; display:flex; flex-direction:column; gap:8px;">
+              <sc-for list="{{ P.boundaries }}" as="b" hint-placeholder-count="3">
+                <div style="line-height:1.5; color:#3D3F43;">{{ b.text }}</div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+        <div style="padding:22px 28px; border-bottom:1px solid #EDEAE3; background:#FAF9F5;">
+          <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ calcT }}</div>
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:12.5px; margin-top:10px; line-height:1.7; color:#25272A; white-space:pre-line;">{{ P.formula }}</div>
+        </div>
+        <div style="padding:22px 28px; border-bottom:1px solid #EDEAE3;">
+          <div style="font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; color:#8A8C90;">{{ inputsT }}</div>
+          <div style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">
+            <sc-for list="{{ P.inputs }}" as="i" hint-placeholder-count="4">
+              <div style="display:flex; gap:14px; align-items:baseline; border-bottom:1px solid #F2F0EA; padding-bottom:8px;">
+                <span style="flex:1;">{{ i.label }}</span>
+                <span style="font-family:'IBM Plex Mono',monospace;">{{ i.value }}</span>
+                <span style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:#8A8C90; flex:0 0 210px; text-align:right;">{{ i.source }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:940}}">
+class Component extends DCLogic {
+  state = { view: 'brief', sel: null, tab: 'brief', drawer: null, passport: null, scenario: 'base', filter: 'Top3', statuses: {}, approved: {}, editing: false, lang: 'en', eventsExpanded: true, eventSel: 'naval' };
+
+  T = {
+    tagline: ['Wealth intelligence workbench', '财富智能工作台'],
+    rmLabel: ['Relationship manager', '客户经理'],
+    rmDesk: ['Asia Desk · Singapore & Hong Kong', '亚洲团队 · 新加坡与香港'],
+    bookClients: ['20 clients', '20 位客户'],
+    bookPorts: ['24 portfolios', '24 个组合'],
+    navBrief: ['Morning Brief', '晨间简报'],
+    navSignals: ['Signals', '风险信号'],
+    navScenarios: ['Scenarios', '情景分析'],
+    navApprovals: ['Approvals', '待办决定'],
+    navEvents: ['Event Radar', '事件雷达'], navEventsCount: ['3 active', '3 个活跃'], navEventAlerts: ['Priority events', '重点事件'], navEventClients: ['Related clients', '关联客户'],
+    top3: ['Top 3 priority', '优先级 Top 3'], allCompact: ['All 20 · compact', '全部 20 · 紧凑'], compactHint: ['Compact book view · 4 cards per row', '紧凑客户书 · 每行 4 张卡片'],
+    eventTitle: ['Priority Event Radar', '重点事件雷达'], eventSubtitle: ['See the latest approved event, its transmission path and the clients who need attention next.', '查看最新受控事件、传导路径以及下一步需要关注的客户。'], eventApproved: ['Approved event log only', '仅使用受控事件日志'], eventMap: ['Global event map', '全球事件地图'], eventMapHint: ['Map artwork is a placeholder until the approved event-map asset is supplied.', '地图素材暂用占位，待提供正式受控事件地图后替换。'], eventPath: ['Impact path', '影响路径'], eventRelated: ['Clients potentially affected', '可能受影响的客户'], eventSelected: ['Selected event', '当前事件'], eventSeverity: ['Severity', '严重度'], eventWindow: ['Relevance window', '影响窗口'], eventTransmission: ['Transmission', '传导路径'], eventOpenClient: ['Open client context', '打开客户语境'], eventReview: ['Event review only · no autonomous action', '仅供事件审阅 · 不执行自主操作'], eventSources: ['6 approved sources · updated 08:42', '6 个受控来源 · 更新于 08:42'], eventNext: ['What the RM should do next', 'RM 下一步做什么'],
+    dateLine: ['Thursday 27 August 2026 · positions as at 26 Aug', '2026年8月27日 星期四 · 持仓截至 8月26日'],
+    briefTitle: ['Morning Brief', '晨间简报'],
+    briefIntro: ['Every client in the book is ranked by deterministic rules. Signal level answers how serious it is; the queue number answers who you open first.', '全部客户由确定性规则排序。信号等级回答"有多严重"，队列序号回答"先打开谁"。'],
+    statToday: ['Act today', '今日处理'], statWeek: ['This week', '本周处理'], statWatch: ['Watch', '持续关注'], statPos: ['Positions read', '已读持仓'],
+    filterAll: ['All 20 clients', '全部 20 位客户'],
+    nextStep: ['Suggested next step', '建议下一步'],
+    backBrief: ['← Morning Brief', '← 返回晨间简报'],
+    whyNow: ['Why now', '为什么是现在'],
+    mismatch: ['Mismatch', 'Mismatch 错配'],
+    intentCol: ['What the client says / needs', '客户说的 / 需要的'],
+    realityCol: ['What the portfolio does', '组合实际的样子'],
+    confirmT: ['Needs confirming', '需要确认'],
+    nextT: ['Suggested next steps', '建议下一步'],
+    openPassport: ['Open Decision Passport', '打开决策护照'],
+    clientCard: ['Client', '客户'],
+    snapT: ['Portfolio value · five snapshots', '组合市值 · 五期快照'],
+    notesT: ['Latest RM notes', '最近 RM 笔记'],
+    posT: ['Positions at 26 Aug 2026', '2026年8月26日持仓'],
+    thInstrument: ['Instrument', '标的'], thClass: ['Class', '资产类别'], thWeight: ['Weight', '权重'], thValue: ['Value USD', '市值 USD'], thPnl: ['Unrealised', '未实现'], thLiq: ['Liquidity', '变现层级'], thAdv: ['Advance', '质押率'],
+    collateral: ['Collateral', '抵押与信贷'],
+    ladderT: ['Liquidity ladder', '流动性阶梯'],
+    needsT: ['Known future needs', '已知未来资金需求'],
+    scenT: ['Controlled scenarios', '受控情景'],
+    scenNote: ['Scenarios are stated shocks applied to held instruments. They are not forecasts and no probability is attached.', '情景是对持仓施加的明示冲击，不是市场预测，也不附带任何概率判断。'],
+    posImpact: ['Position impact', '持仓影响'],
+    meansT: ['What it means', '这意味着什么'],
+    meetT: ['Meeting preparation draft', '会谈准备草稿'],
+    meetSub: ['Generated from the verified fact pack · not client-ready until you approve it', '基于已核验的 Fact Pack 生成 · 未经你批准不可对客使用'],
+    checkT: ['Numeric check', '数字校验'],
+    checkNote: ['Every figure in the draft was matched back to the fact pack. Unmatched numbers are removed before the draft reaches you.', '草稿中每一个数字都回溯到 Fact Pack。无法匹配的数字在交到你手上之前已被删除。'],
+    guardT: ['Guardrails', '边界约束'],
+    editDraft: ['Edit draft', '编辑草稿'], editing: ['Editing', '编辑中'],
+    approve: ['Approve for use', 'RM 批准使用'], approved: ['✓ Approved by RM', '✓ 已由 RM 批准'],
+    riskProfile: ['Risk profile', '风险画像'],
+    evidence: ['Evidence', '证据'],
+    passportT: ['Decision Passport', '决策护照'],
+    calcT: ['Calculation', '计算过程'],
+    inputsT: ['Inputs', '输入项'],
+    eventsT: ['Linked events', '关联事件'],
+    govT: ['Governance context', '治理背景'],
+    uncT: ['Uncertainty', '不确定性'],
+    boundT: ['Permitted actions', '允许的行动边界'],
+    fullBrief: ['Full decision brief', '完整客户简报'],
+    noDeep: ['Deep dive not in MVP', 'MVP 未做深度案例'],
+    openDeep: ['Open decision brief →', '打开客户简报 →'],
+    openCard: ['Open action card →', '打开行动卡 →'],
+    sources: ['sources', '项来源'],
+    metricPriority: ['Priority signal', '优先级信号'], metricResponse: ['Response window', '响应窗口'], metricSources: ['Linked sources', '关联来源'],
+    tabBrief: ['Decision brief', '客户简报'], tabPos: ['Positions & liquidity', '持仓与流动性'], tabScen: ['Scenario', '情景'], tabMeet: ['Meeting prep', '会谈准备'],
+    aToday: ['Today', '今日'], a48: ['48 hours', '48 小时内'], a5d: ['5 business days', '5 个工作日'], a30d: ['30 days', '30 天内'], aNone: ['No deadline', '无时限'],
+    l1: ['L1 · Priority risk', 'L1 · 一等风险'], l2: ['L2 · High risk', 'L2 · 高风险'], l3: ['L3 · Watch', 'L3 · 关注点'], l4: ['L4 · Opportunity', 'L4 · 机会/背景'],
+    confHigh: ['High confidence', '高置信度'], confMed: ['Medium confidence', '中置信度'],
+    acContact: ['Contact client', '联系客户'], acMeeting: ['Schedule meeting', '安排会议'], acRefer: ['Refer specialist', '转介专家'], acMonitor: ['Monitor', '持续监控'], acDefer: ['Defer', '暂缓'],
+    stContact: ['Client contacted', '已联系客户'], stMeeting: ['Meeting scheduled', '已安排会议'], stRefer: ['Referred to specialist', '已转介专家'], stMonitor: ['Monitoring', '持续监控中'], stDefer: ['Deferred', '已暂缓'],
+    mPortValue: ['Portfolio value', '组合市值'], mLtv: ['Lombard LTV', 'Lombard LTV'], mLendVal: ['Lending value', '可贷价值'], mNeed60: ['HKD 60m need', 'HKD 6,000万需求'],
+    mDaily: ['Daily sellable', '当日可变现'], mLocked: ['Illiquid or gated', '不可变现或受限'], mNeed8: ['USD 8.0m need', 'USD 800万需求'], mDrawdown: ['Annual drawdown', '年度提取'],
+    sVs: ['vs 26 Aug', '较 8月26日'], sBreach: ['Margin trigger breached', '已击穿保证金触发线'], sHeadroom: ['of headroom', '缓冲空间'],
+    sCovered: ['covered by daily-sellable assets', '由当日可变现资产覆盖'], sTierDaily: ['liquidity_tier = Daily', 'liquidity_tier = Daily'],
+    sUnavail: ['unavailable for dated payments', '无法用于有确定日期的支付'], sYears: ['years of cover', '年覆盖'],
+    genFormula: ['signal_level = f(hard_rules, impact, time_to_deadline, client_vulnerability, evidence_confidence)\nqueue_rank = order by level, then response deadline, then weighted score\nweights: liquidity 25% · collateral 20% · mismatch 20% · mandate 15% · concentration 10% · life events 10%', 'signal_level = f(硬规则, 影响程度, 距截止时间, 客户脆弱性, 证据置信度)\nqueue_rank = 先按等级，再按响应截止时间，再按加权分数\n权重：流动性 25% · 抵押品 20% · Mismatch 20% · 授权 15% · 集中度 10% · 人生事件 10%'],
+    genMeta: ['Deterministic rule set · computed 27 Aug 2026 on the 26 Aug snapshot', '确定性规则集 · 2026年8月27日基于 8月26日快照计算'],
+    genSrc: ['Source used', '使用的来源'],
+    genEvent: ['Latest position snapshot. Market context and event log are joined on this date.', '最新持仓快照。市场数据与事件日志以此日期关联。'],
+    genGov1: ['Signal level is produced by deterministic code, not by a language model.', '信号等级由确定性代码产生，不由语言模型生成。'],
+    genGov2: ['The RM can override the level; the reason is recorded.', 'RM 可以覆盖等级，但必须记录理由。'],
+    genUnc: ['This client is outside the three deep-dive cases; position-level look-through has not been fully reviewed by an RM.', '该客户不在三个深度案例内，持仓级穿透尚未经 RM 完整复核。'],
+    genB1: ['Permitted: contact, schedule, refer, monitor, defer.', '允许：联系、安排会议、转介、监控、暂缓。'],
+    genB2: ['Not permitted: any trade instruction or tax conclusion.', '禁止：任何交易指令或税务结论。'],
+    snapshotLabel: ['Snapshot', '快照']
+  };
+
+  t(k) { const v = this.T[k]; return v ? v[this.state.lang === 'zh' ? 1 : 0] : k; }
+  toggleLanguage() { this.setState(s => ({ lang: s.lang === 'zh' ? 'en' : 'zh' })); }
+
+  ZH_Q = {
+    'CL-0014': { prof: '均衡型', meta: '63 岁 · 香港 · UHNW · USD 26.5m',
+      sig: 'Lombard LTV 已达 69.41%，距 70.00% 保证金触发线仅剩 0.59 个百分点。',
+      mm: '组合集中在与未来项目支出相关的香港地产资产上。',
+      why: 'HKD 6,000万 重建项目出资自 2026年11月起，组合 49% 是同一个香港地产押注，而当日可变现资产只有 USD 11.4m。',
+      act: '今日安排信贷复核，随后带着抵押品与资金方案联系客户。',
+      whyNow: ['五期快照中可贷价值从 HKD 96.4m 降至 HKD 83.6m，同期已提取债务从 HKD 52m 升至 HKD 58m，LTV 现为 69.41%，触发线 70.00%。', 'HKD 6,000万 重建项目出资已确认，窗口为 2026年11月至 2027年6月。USD 26.5m 的组合中当日可变现资产为 USD 11.4m。', 'Golden Harbour 股票、其永续债、以它为标的的累计期权、以及 Mid-Levels 物业合计占组合 49.0%——再加上客户自己的地产开发业务。'],
+      mmType: '财富来源 × 组合 × 未来负债',
+      mmTitle: '客户以香港地产资产作抵押，为同一市场的地产项目提供资金；组合敞口与其主营业务高度重合。',
+      intent: '均衡型授权，以及一笔他预期部分由组合承担的 HKD 6,000万 项目出资。',
+      reality: '四个标的合计 49.0% 香港地产，26.6% 不可变现或受限，其上已提取 HKD 5,800万。',
+      impact: '地产下跌 20% 的影响：LTV 击穿触发线 · HKD 6,000万 需求仅 30% 由当日可变现资产覆盖',
+      confirm: ['HKD 6,000万 是否可以分批，以及合同上每一笔的最晚日期。', '组合之外是否有资金来源——业务现金流，或项目层面的融资。'],
+      next: ['今天安排信贷复核，在触发线被触及之前测算部分还款。', '准备一份可变现资产清单，说明真正能筹到 HKD 6,000万 的路径和所需时间。', '转介信贷团队；考虑在项目层面做定期贷款，而不是继续加提 Lombard。'] },
+    'CL-0011': { prof: '保守型', meta: '78 岁 · 新加坡 · UHNW · USD 35.3m',
+      sig: '保守型授权持有 47.3% 另类资产（上限 15%），固定收益仅 24.5%（下限 45%）。',
+      mm: '授权显示为保守，但 47.3% 的资产是另类投资，其中不少无法快速变现。',
+      why: '两笔单一持仓超过 10% 上限，47.3% 的资产流动性较低；KYC 复核已于 8 月 31 日到期，继承安排尚未建立。',
+      act: '授权与适当性复核；今日升级 KYC 期限。',
+      whyNow: ['另类资产占 47.3%，授权上限 15%；固定收益 24.5%，下限 45%。', 'Sentosa Cove Residence 占 18.3%、Asia Real Estate Opportunity Fund III 占 20.4%，均超过 10% 单一持仓限额。', 'KYC 复核 8月31日 到期；继承问题已谈过四次，仍未建立任何结构。'],
+      mmType: '授权 vs 现实',
+      mmTitle: '客户的授权偏保守，但组合集中在流动性较低的地产资产；客户 78 岁，2026 年 12 月起还需承担约 SGD 280 万的遗产税与法律费用。',
+      intent: '保守画像，风险承受 2/10，人生阶段为继承与遗产规划。',
+      reality: '47.3% 不可变现另类资产，两笔两位数单一持仓，SGD 600万 定期贷款已全额提取。',
+      impact: '影响：2026年12月起 SGD 280万 可能的遗产成本 · 47.3% 资产无法快速变现',
+      confirm: ['该集中度是否为客户主动指示，档案中是否有豁免记录。', '在提出任何重组之前，确认意向受益人是谁。'],
+      next: ['本周升级 KYC 复核。', '将授权偏离及其理由正式归档，或者执行再平衡。', '转介财富规划处理继承结构——第五次了，这次要带截止日期。'] },
+    'CL-0006': { prof: '均衡型', meta: '39 岁 · 新加坡 · HNW · USD 18.1m',
+      sig: '首笔美元学费 9月1日 到期，而私募信贷赎回仍卡在季度 gate 内。',
+      mm: '未来支出以美元计，但组合主要是新元资产。',
+      why: '截至 2028 年有 USD 800 万美元支出，组合主要以新元计价；美元兑新元年内上涨 4.8%，另有 USD 140 万受赎回门槛限制。',
+      act: '搭建美元流动性阶梯，并以书面形式确认赎回日期。',
+      whyNow: ['USD 500万 学费自 2026年9月1日 起确认，按年分期至 2030 年；另有 USD 300万 资本调用自 10月起为"可能"。', 'Orchard Private Credit Fund II（USD 1.4m）受季度 gate 限制，Asia Real Estate Opportunity Fund III（USD 2.1m）不可变现，合计 19.3%。', '美元兑新元年内从 1.29 走到 1.352，同一笔美元义务以组合货币计已贵约 4.8%。'],
+      mmType: '未来负债 vs 流动性与货币',
+      mmTitle: '义务是美元的、有确定日期的；资产是新元的，且其中一部分无法随时赎回。',
+      intent: '均衡增长，中等流动性需求，以及至 2028 年 USD 800万 的确定义务。',
+      reality: '19.3% 不可变现或受限，以新元资产为主，美元现金约合 USD 2.1m。',
+      impact: '影响：至 2028 年 USD 800万 义务 · USD 12.5m 当日可变现但货币错配',
+      confirm: ['学费的确切分期表——每年金额与付款日期。', '私募信贷赎回是否已被接受进入下一个 gate 窗口。'],
+      next: ['搭建美元阶梯：9月这笔用新元定存支付，2027 年的部分提前以美元备好。', '取得书面赎回确认，并把 gate 窗口写进日历。', '讨论剩余 USD 300万 私募承诺是否需要对冲或部分转让。'] },
+    'CL-0002': { prof: '增长型', meta: '41 岁 · 新加坡 · UHNW · USD 46.7m',
+      sig: '6月再提取 USD 170万 后，LTV 73.71%，触发线 75%。',
+      mm: '组合中 71.7% 的资产无法快速变现，却被用作借款抵押。',
+      why: 'Meridian Semiconductor 占 15.2%，单一持仓限额 15%；若 Q4 二级出售完成，预计 USD 420万 税负。',
+      act: '在 Q4 出售流程结束前完成抵押品复核。',
+      whyNow: ['LTV 从 61.68% 升至 6月快照的 75.64%，随后回落至 73.71%，触发线为 75%。', '组合 71.7% 是不可变现的 Pre-IPO 股权，因此保证金追缴无法用组合自身来补。'],
+      mmType: '抵押品 vs 不可变现',
+      mmTitle: '用于抵押的资产大部分无法出售，而税务负债又与二级出售处在同一时间窗口。',
+      intent: '在二级出售完成前，尽量不卖出流动资产。',
+      reality: 'USD 650万 已提取，而当日可变现资产只有 USD 13.2m。',
+      impact: '影响：LTV 仅剩 1.29 个百分点缓冲 · USD 420万 税负以完成交割为条件',
+      confirm: ['预计交割日期，以及所得款项能否指定用于该融资。'],
+      next: ['对科技板块回撤做压力测算，并预先约定应对动作。', '讨论在交割时用出售所得部分还款。'] },
+    'CL-0012': { prof: '收益型', meta: '71 岁 · 香港 · UHNW · USD 28.0m',
+      sig: '收益型授权承担长久期：2045 年到期美债未实现 −37.0%，同时提取额已上调。',
+      mm: '退休收入需求与长久期债券组合不匹配。',
+      why: '客户 71 岁，因医疗支出上调了季度提取，并明确表示不愿亏损卖出。',
+      act: '安排退休收入与流动性会谈，并准备分层收入方案。',
+      whyNow: ['固定收益占 66.6%，最长的债券 2045 年才到期——客户今年 71 岁。', '美国 10 年期收益率从 4.05% 升至 4.71%；2.375% 2045 美债未实现 −37.0%，占组合 20.8%。', '客户为覆盖医疗费用上调了提取，并表示宁可等债券涨回来也不愿亏损卖出。'],
+      mmType: '陈述的需求 vs 组合构建',
+      mmTitle: '客户既不愿意亏损卖出，又需要增加退休收入；组合最大持仓要到 2045 年才到期，两者之间存在明显冲突。',
+      intent: '稳定退休收入，确认至 2038 年每年 USD 128万，高流动性需求。',
+      reality: '66.6% 固定收益，久期偏长，两笔永续债分别 −15.2% 与 −42.3%，一只航运股 +156.6%。',
+      impact: '影响：每年 USD 128万 确定需求 · USD 22.9m 当日可变现——约束是行为上的，不是机制上的',
+      confirm: ['未来两年真实的提取需求，含医疗支出。', '组合之外是否有收入——物业、退休金或家庭支持。'],
+      next: ['安排退休收入与流动性会谈，先确认现金流需求，再讨论价格波动。', '准备分层收入方案，评估如何缩短久期并减少一次性实现亏损。', '核实 Pacific Orient Shipping 的浮盈是否可以用于覆盖近期提取。'] },
+    'CL-0003': { prof: '保守型', meta: '58 岁 · 新加坡 · HNW · USD 22.2m',
+      sig: '保守型授权持有 71.5% 股票（上限 30%），Nordvind Industrial 占 18.4%。',
+      mm: '继承来的组合，从未与受益人的风险画像对齐。',
+      why: 'EUR 340万 德国遗产税已确认在 Q4，而客户在服丧期间要求不做任何改动。',
+      act: '以税款支付为切入，温和地展开适当性对话。',
+      whyNow: ['股票占 71.5%，授权上限 30%；固定收益 9.1%，下限 45%。', 'EUR 340万 遗产税确认于 2026年10月至12月，税务属地是德国而非新加坡。'],
+      mmType: '继承来的配置 vs 陈述的画像',
+      mmTitle: '组合仍反映逝者的风险偏好，而不是受益人的保守画像与近期税务义务。',
+      intent: '保守型，风险承受 2，且明确要求暂时不做改动。',
+      reality: '71.5% 股票，其中一只工业股占 18.4%。',
+      impact: '影响：EUR 340万 四个月内到期 · 授权偏离自转入起即在档',
+      confirm: ['税款能否在不卖出她有情感联系的持仓的前提下完成。'],
+      next: ['从税款如何支付切入，不要从授权违规切入。', '在此期间把偏离与客户指示正式归档。'] },
+    'CL-0017': { prof: '均衡型', meta: '香港 · UHNW · USD 87.9m',
+      sig: 'USD 1,580万 承诺自 2026年10月起可被调用，而另类资产 27.4% 不可变现。',
+      mm: '已经做出的承诺，对着调用到来时未必存在的流动性。',
+      why: 'Meridian PE VII 占另类板块 35.3%（限额 25%），私募信贷基金处于 gate 状态。',
+      act: '与家族办公室 CFO 制定承诺出资计划。',
+      whyNow: ['Meridian PE VII 尚有 USD 1,400万 未调用，基础设施债务基金 USD 180万，调用窗口自 2026 Q4 开启。', '另类板块两次突破 25% 单一持仓限额，且私募信贷持仓处于 gate 状态。'],
+      mmType: '承诺 vs 可用流动性',
+      mmTitle: '未调用承诺的出资假设是板块其余部分可以卖出；其中四分之一并不能。',
+      intent: 'G2 希望核心授权保持保守，G3 要求增加科技与创投敞口。',
+      reality: '股票 56.2%，授权上限 55%，且 27.4% 不可变现。',
+      impact: '影响：USD 1,580万 自 2026 Q4 起可被调用 · 家族整体当日可变现 USD 54.6m',
+      confirm: ['由哪个主体出资，以及是否更倾向备用授信而非卖出。'],
+      next: ['以最坏情况的调用节奏对当日可变现资产做测算。', '把 G2/G3 的配置分歧列入投委会议程。'] },
+    'CL-0004': { prof: '收益型', meta: '66 岁 · 泰国 · UHNW · USD 33.5m',
+      sig: '客户 8月19日 询问"是否该全部转成存款"的邮件仍未回复。',
+      mm: '一个从未针对现有组合验证过的退休收入目标。',
+      why: '他 2027 Q2 退休，每年需要 USD 145万；Pacific Rim 永续债占 11.4%（限额 10%）；KYC 9月30日 到期。',
+      act: '今天先回信，并把退休收入复核约进日程。',
+      whyNow: ['邮件已挂了八天，而这个问题值得一个测算过的答案，而不是一句安抚。', 'USD 145万/年 自 2027 Q2 起确认，持续十八年。'],
+      mmType: '陈述的计划 vs 未验证的构建',
+      mmTitle: '2027 Q2 起确定的退休收入需求，从未针对组合真实的收益率与久期做过测算。',
+      intent: '2027 Q2 退休，交棒业务，每年提取 USD 145万。',
+      reality: '收益型授权，单一永续债 11.4%，限额 10%。',
+      impact: '影响：2027 Q2 起每年 USD 145万 · KYC 9月30日 到期',
+      confirm: ['USD 145万 是否为泰国税后，以及是否随通胀调整。'],
+      next: ['回邮件时给出复核日期，而不是给出对利率的看法。', '测算组合真实能产生的收入与需求之间的差距。'] },
+    'CL-0005': { prof: '可持续均衡型', meta: '47 岁 · 马来西亚 · HNW · USD 19.4m',
+      sig: '可持续授权持有被排除的能源基金，股票 67.7%（上限 55%）。',
+      mm: '家族明示的可持续政策与实际持仓不一致。',
+      why: '客户认为组合完全符合政策，并不知道有这只能源持仓。',
+      act: '在下次复核前准备好排除项的整改方案。',
+      whyNow: ['一只在可持续授权下被标记为排除的标的仍在组合内。', '股票占 67.7%，授权上限 55%。'],
+      mmType: '明示政策 vs 实际持仓',
+      mmTitle: '客户自己在审核政策并相信它被执行；有一只持仓说明并非如此。',
+      intent: '家族 2024 年通过的可持续政策。',
+      reality: '一只被排除的能源持仓，加上股票band超限。',
+      impact: '影响：更偏声誉而非财务——但这是客户明示的优先事项',
+      confirm: ['该持仓是否在政策通过之前就已建仓。'],
+      next: ['先备好两个合规替代方案，再提出这件事。', '把排除筛查加入季度报告。'] },
+    'CL-0016': { prof: '均衡型', meta: '55 岁 · 香港 · HNW · USD 14.5m',
+      sig: '股票 67.7%（上限 55%），Kanto Pharma 占 20.1%（限额 12%）。',
+      mm: '计划中的日元退休收入，来自一个几乎不持日元的组合。',
+      why: '每年 JPY 1,800万 已在赡养父母，2030 年计划回日本退休。',
+      act: '把货币规划列入下次会谈议程。',
+      whyNow: ['单一股票占组合 20.1%，限额 12%。', '日元义务持续至 2034 年、2030 年在日退休，而组合几乎没有日元资产。'],
+      mmType: '未来货币需求 vs 资产货币',
+      mmTitle: '用非日元组合支付日元退休生活，还有四年时间可以规划。',
+      intent: '2030 年回日本退休并提取日元收入。',
+      reality: '集中的非日元股票。',
+      impact: '影响：现在每年 JPY 1,800万，2030 年起为全额日元收入',
+      confirm: ['他是否打算在退休前卖出这只集中持仓。'],
+      next: ['准备分阶段的日元累积计划。', '讨论在两个纳税年度内分批减持该单一持仓。'] },
+    'CL-0009': { prof: '均衡型', meta: '61 岁 · 新加坡 · UHNW · USD 31.6m',
+      sig: '现金 45.0%（授权上限 18%），自 2024 年起未部署。',
+      mm: '一个同意过两次、两次都没执行的部署计划。',
+      why: '同一场对话的第三次；另有 USD 110万 私募承诺未调用。',
+      act: '带一个分批方案去，而不是完整计划。',
+      whyNow: ['现金 45.0%，上限 18%；固定收益 14.5%，下限 25%。', '该配置在 2024年10月 和 2025年6月 各同意过一次，都未执行。'],
+      mmType: '同意的计划 vs 执行',
+      mmTitle: '这里的授权偏离来自不作为，而两次前科说明问题出在计划本身。',
+      intent: '同意过两次的均衡型授权。',
+      reality: '现金 45% 持续两年。',
+      impact: '影响：机会成本，加上一项长期在档的授权偏离',
+      confirm: ['前两次到底是什么阻止了执行。'],
+      next: ['提出一笔带固定日期的小额首批，而不是完整配置。'] },
+    'CL-0007': { prof: '均衡型', meta: '72 岁 · 新加坡 · UHNW · USD 40.0m',
+      sig: '继续买入黄金后，商品占 18.9%（授权上限 10%）。',
+      mm: '一个因信念与表现而长成仓位的对冲。',
+      why: '2027 年计划捐 USD 1,200万 成立基金会，且希望用增值资产而非现金出资。',
+      act: '准备一份同时解决两件事的实物捐赠与再平衡方案。',
+      whyNow: ['2025 年黄金上涨约 64% 并突破 USD 5,000 后，商品占 18.9%，授权上限 10%。', '2027 年的捐赠计划以增值资产出资，而黄金持仓现在正是增值资产。'],
+      mmType: '对冲规模 vs 信念',
+      mmTitle: 'band 超限与基金会出资这两个问题，答案是同一个。',
+      intent: '2027 年用增值资产为 USD 1,200万 基金会出资。',
+      reality: '商品接近授权上限的两倍。',
+      impact: '影响：2027 年 USD 1,200万 捐赠 · 高出商品 band 8.9 个百分点',
+      confirm: ['基金会的法律结构，以及能否接受实物资产。'],
+      next: ['测算实物捐赠增值商品持仓与现金捐赠的差异。'] },
+    'CL-0018': { prof: '均衡型', meta: '44 岁 · 香港 · HNW · USD 22.6m',
+      sig: '黄金 14.0%（上限 10%），最初按 5% 对冲建仓。',
+      mm: '逻辑兑现之后，仓位规模从未被重新审视。',
+      why: '结果是固定收益降至 23.0%，下限 25%。',
+      act: '下次复核时讨论再平衡。',
+      whyNow: ['一个 5% 的对冲仅凭上涨就变成了组合的 14.0%。'],
+      mmType: '仓位规模漂移',
+      mmTitle: '一个变成了仓位的对冲，客户形容它是"唯一有效的东西"。',
+      intent: '黄金作为 5% 对冲。',
+      reality: '占组合 14.0%，并把固定收益压到下限之下。',
+      impact: '影响：高出 band 4.0 个百分点，固定收益低于下限 2.0 个百分点',
+      confirm: ['她现在是否仍视其为对冲，还是已当作仓位。'],
+      next: ['提出减回 10%，框架是"落袋"，不是对黄金的看法。'] },
+    'CL-0013': { prof: '增长型', meta: '45 岁 · 香港 · UHNW · USD 37.0m',
+      sig: 'Helios Cloud Systems 占 15.4%，单一持仓限额 15%。',
+      mm: '客户想加仓的，正是已经超限的那一笔。',
+      why: '她视 6月科技回撤为买入机会；LTV 20.4%，很宽松。',
+      act: '在下一次买入之前，而不是之后，把集中度这件事谈清楚。',
+      whyNow: ['一只科技股占 15.4%，限额 15%，而客户要求加仓。'],
+      mmType: '集中度 vs 陈述的分散意愿',
+      mmTitle: '加仓会把一项已记录的偏离变成主动为之的偏离。',
+      intent: '买入科技回撤。',
+      reality: '已超出单一持仓限额 0.4 个百分点。',
+      impact: '影响：若买入成交，授权偏离将转为客户主动指示',
+      confirm: ['她是否愿意接受书面豁免，而不是再平衡。'],
+      next: ['在讨论买入之前，先展示 6月回撤对她抵押品价值的影响。'] },
+    'CL-0019': { prof: '均衡增长型', meta: '49 岁 · 阿联酋 · UHNW · USD 32.2m',
+      sig: '航运与能源票据，与客户自己的能源业务并排放在一起。',
+      mm: '金融资产在放大业务风险，而不是分散它。',
+      why: '2027 年计划投入 USD 500万 设立家族办公室，且他主动问过海峡重开会怎样。',
+      act: '会谈前把两个霍尔木兹情景都跑一遍。',
+      whyNow: ['该结构化票据引用的租船费率与能源敞口，与客户经营业务是同一类。', '他明确问过重开情景，而工作台正好能回答。'],
+      mmType: '财富来源 vs 组合',
+      mmTitle: '组合与客户业务承担相同的行业敞口，而客户正计划从组合中提取 USD 500万。',
+      intent: '认为海峡问题未解期间租船费率将维持高位。',
+      reality: '一张收益取决于与其业务同一逻辑的票据。',
+      impact: '影响：2027 年计划 USD 500万 种子资金',
+      confirm: ['家族办公室的种子资金来自组合还是业务现金。'],
+      next: ['把重开与升级两个情景并排准备好。'] },
+    'CL-0001': { prof: '均衡增长型', meta: '34 岁 · 新加坡 · UHNW · USD 46.6m',
+      sig: '在家族煤炭与天然气业务之上，又叠加了能源敞口。',
+      mm: '第二代的组合在跟随第一代的业务风险。',
+      why: 'SGD 900万 购房定金可能落在 2027 上半年；LTV 59.2%，仍有缓冲。',
+      act: '记入年度复核，暂无需即时行动。',
+      whyNow: ['客户 4月要求增加能源敞口，而家族集团的盈利本身就来自煤炭与天然气。'],
+      mmType: '家族业务 vs 组合',
+      mmTitle: '他正在接手家族资金管理职能，同时把家族自身的行业风险叠进自己的组合。',
+      intent: '看好煤炭与天然气价格。',
+      reality: '家族集团本身已经是这笔交易。',
+      impact: '影响：2027 上半年可能 SGD 900万 定金 · LTV 59.2%',
+      confirm: ['购房是否会动用该融资额度。'],
+      next: ['在年度复核时，结合集团资金全景提出合并敞口的问题。'] },
+    'CL-0020': { prof: '增长型', meta: '36 岁 · 香港 · HNW · USD 19.1m',
+      sig: '医疗行业集中度与客户自己的诊所集团重合。', mm: '客户已知晓并接受。',
+      why: '2027 年计划在香港购置物业，另有 USD 90万 承诺未调用。',
+      act: '记录在案，下次复核时再看。',
+      whyNow: ['客户已经清楚自己的财富与最大持仓处在同一行业。'],
+      mmType: '财富来源 vs 组合', mmTitle: '已被认知并接受的集中度，近期没有触发因素。',
+      intent: '在业务扩张的同时追求组合增长。', reality: '同行业敞口，已接受。',
+      impact: '影响：2027 Q2 起可能 USD 360万 购房',
+      confirm: ['2027 年购置的资金来源。'], next: ['年度复核时再看。'] },
+    'CL-0008': { prof: '均衡型', meta: '52 岁 · 新加坡 · HNW · USD 12.0m',
+      sig: '2027 年起每年 SGD 42万 学费，完全由当日可变现资产覆盖。', mm: '未发现错配。',
+      why: 'KYC 复核 9月11日 到期；除此之外无未决事项。',
+      act: '下次复核时确认资金路径。',
+      whyNow: ['USD 12.0m 组合中 USD 10.3m 当日可变现，对应每年 SGD 42万 学费。'],
+      mmType: '无', mmTitle: '未检测到错配。义务已被覆盖，画像与配置一致。',
+      intent: '2027 年起供两个孩子读大学。', reality: '完全由流动资产覆盖。',
+      impact: '影响：无——覆盖倍数充裕',
+      confirm: ['学费以新元还是英镑支付。'], next: ['把 9月11日 的 KYC 复核记入日程。'] },
+    'CL-0015': { prof: '进取机会型', meta: '38 岁 · 香港 · HNW · USD 15.0m',
+      sig: '随着风险溢价再度走阔，能源与航运票据表现良好。', mm: '在授权内，且是主动承担的。',
+      why: '风险承受 9/10，且持仓均在授权范围内。',
+      act: '持续监控。',
+      whyNow: ['8月的海上封锁使风险溢价再度走阔，正是客户 3月所押注的方向。'],
+      mmType: '无', mmTitle: '持仓与陈述的观点、与授权都一致，没有需要调和的地方。',
+      intent: '以最激进的方式表达中东局势恶化的判断。', reality: '正是如此，且在授权内。',
+      impact: '影响：暂无——持仓在限额内',
+      confirm: ['他是否希望设定明确的退出位。'], next: ['监控；若溢价收窄则提出退出讨论。'] },
+    'CL-0010': { prof: '可持续均衡型', meta: '29 岁 · 新加坡 · HNW · USD 8.2m',
+      sig: '可持续筛查干净，且客户自己在复核。', mm: '未发现错配。',
+      why: '她希望提高每月投入，当前重点是评估增长计划与可承受的波动范围。',
+      act: '准备提高投入的方案。',
+      whyNow: ['她自己质询过两只持仓，两只都通过了筛查。'],
+      mmType: '无', mmTitle: '暂未发现明显错配，下一步重点是确认增长计划与可承受的波动范围。',
+      intent: '提高每月投入。', reality: '一个干净、合规、被充分理解的组合。',
+      impact: '影响：无——仅为机会',
+      confirm: ['她心里的投入金额。'], next: ['准备投入与配置方案。'] }
+  };
+
+  q(id) {
+    const base = this.Q.find(x => x.id === id);
+    if (this.state.lang !== 'zh') return base;
+    return Object.assign({}, base, this.ZH_Q[id] || {}, { conf: base.conf === 'High confidence' ? this.t('confHigh') : this.t('confMed'), sla: this.slaT(base.sla) });
+  }
+
+  slaT(s) {
+    const m = { 'Today': 'aToday', '48 hours': 'a48', '5 business days': 'a5d', '30 days': 'a30d', 'No deadline': 'aNone' };
+    return this.t(m[s] || 'aNone');
+  }
+
+  LV = {
+    1: { name: 'L1 · Priority risk', color: '#B3261E', bg: '#FBEDEB', border: '#EFCFCA' },
+    2: { name: 'L2 · High risk', color: '#A85D14', bg: '#FDF3E7', border: '#F0DCC0' },
+    3: { name: 'L3 · Watch', color: '#7E6A10', bg: '#FAF6E1', border: '#EAE1BC' },
+    4: { name: 'L4 · Opportunity', color: '#4C6579', bg: '#EFF3F6', border: '#D6DEE5' }
+  };
+
+  Q = [
+    { id: 'CL-0014', n: 'Lau Chi Ming', lv: 1, sla: 'Today', prof: 'Balanced', meta: '63 · Hong Kong SAR · UHNW · USD 26.5m', deep: true,
+      sig: 'Lombard LTV at 69.41% against a 70.00% margin trigger — 0.59pp of headroom left.',
+      mm: 'Concentration and a confirmed future liability point at the same asset.',
+      why: 'HKD 60m redevelopment equity is due from Nov 2026, 49% of the portfolio is one Hong Kong property bet, and only USD 11.4m is daily-sellable.',
+      act: 'Credit review today, then call the client with a collateral and funding plan.',
+      src: ['holdings.csv @2026-08-26', 'credit_facilities.csv CF-0002', 'planned_cash_needs.csv CN-013', 'rm_notes N-018, N-019', 'mandates.csv BAL', 'event_log 2026-06-19'], conf: 'High confidence',
+      whyNow: ['Lending value has fallen from HKD 96.4m to HKD 83.6m across the five snapshots while drawn debt rose from HKD 52m to HKD 58m. LTV is now 69.41% against a 70.00% trigger.', 'HKD 60m of redevelopment equity is confirmed for Nov 2026 to Jun 2027. Daily-sellable assets total USD 11.4m of a USD 26.5m book.', 'Golden Harbour equity, its perpetual, the accumulator referencing it, and the Mid-Levels apartment are 49.0% of the portfolio — plus the client\u2019s own development business.'],
+      mmType: 'Source of wealth × portfolio × future liability',
+      mmTitle: 'The client is funding a Hong Kong property project by borrowing against Hong Kong property assets, inside a portfolio whose largest exposures are the same bet as his business.',
+      intent: 'Balanced mandate, and an HKD 60m equity contribution he expects to fund partly from the portfolio.',
+      reality: '49.0% Hong Kong property across four instruments, 26.6% illiquid or gated, HKD 58m drawn against it.',
+      impact: 'Impact if property falls 20%: LTV moves past the trigger · HKD 60m need only 30% covered by daily-liquid assets',
+      confirm: ['Whether the HKD 60m can be staged, and what the contractual latest date is.', 'Whether there is funding outside the portfolio — business cash flow or a project-level facility.'],
+      next: ['Book a credit review today and model a partial paydown before the trigger is touched.', 'Prepare a sellable-asset schedule showing what can actually raise HKD 60m and over what period.', 'Refer to the credit team; consider a term facility at project level rather than more Lombard drawdown.'] },
+
+    { id: 'CL-0011', n: 'Tan Boon Huat', lv: 1, sla: 'Today', prof: 'Conservative', meta: '78 · Singapore · UHNW · USD 35.3m',
+      sig: 'Conservative mandate holding 47.3% alternatives against a 15% maximum, and 24.5% fixed income against a 45% minimum.',
+      mm: 'A conservative mandate on paper, an illiquid property book in practice.',
+      why: 'Two single positions breach the 10% limit, 47.3% of the book is illiquid, the KYC review falls due on 31 Aug, and there is still no succession structure at 78.',
+      act: 'Mandate and suitability review; escalate the KYC deadline today.',
+      src: ['holdings.csv @2026-08-26', 'mandates.csv CONS', 'clients.csv kyc_review_due', 'rm_notes N-015', 'planned_cash_needs.csv'], conf: 'High confidence',
+      whyNow: ['Alternatives are 47.3% of a mandate capped at 15%, and fixed income 24.5% against a 45% floor.', 'Sentosa Cove Residence at 18.3% and Asia Real Estate Opportunity Fund III at 20.4% both breach the 10% single-position limit.', 'KYC review is due 31 August and succession has been discussed four times without a structure being put in place.'],
+      mmType: 'Mandate vs reality', mmTitle: 'A conservative mandate that in practice holds an illiquid, concentrated property book at age 78, with SGD 2.8m of estate duty and legal costs likely from Dec 2026.',
+      intent: 'Conservative profile, risk tolerance 2 of 10, succession and estate planning as the stated life stage.',
+      reality: '47.3% illiquid alternatives, two double-digit single positions, and a fully drawn SGD 6m term loan.',
+      impact: 'Impact: SGD 2.8m likely estate cost from Dec 2026 · 47.3% of assets cannot be sold quickly',
+      confirm: ['Whether the concentration is client-directed and whether a waiver exists on file.', 'Who the intended beneficiaries are before any restructuring is proposed.'],
+      next: ['Escalate the KYC review this week.', 'Put a documented mandate-deviation position on file, or rebalance.', 'Refer to wealth planning for the succession structure — fifth attempt, with a deadline this time.'] },
+
+    { id: 'CL-0006', n: 'Nguyen Thi Bao Tran', lv: 1, sla: '48 hours', prof: 'Balanced', meta: '39 · Singapore · HNW · USD 18.1m', deep: true,
+      sig: 'First USD tuition instalment falls due 1 September while the private credit redemption remains behind a quarterly gate.',
+      mm: 'US dollar obligations funded from a Singapore dollar book.',
+      why: 'USD 8m of obligations to 2028 sit against a largely SGD portfolio; USD/SGD has moved 4.8% this year; USD 1.4m is gated.',
+      act: 'Build a USD liquidity ladder and confirm the redemption date in writing.',
+      src: ['holdings.csv @2026-08-26', 'planned_cash_needs.csv CN-007, CN-008', 'commitments.csv COM-003', 'rm_notes N-009', 'market_context USDSGD'], conf: 'High confidence',
+      whyNow: ['USD 5m of university fees is confirmed from 1 September 2026, in annual instalments to 2030, and USD 3m of capital calls is likely from October.', 'Orchard Private Credit Fund II (USD 1.4m) sits behind a quarterly gate and Asia Real Estate Opportunity Fund III (USD 2.1m) is illiquid — 19.3% of the book.', 'USD/SGD has moved from 1.29 to 1.352 this year, so the same USD obligation now costs about 4.8% more in portfolio currency.'],
+      mmType: 'Future liability vs liquidity and currency',
+      mmTitle: 'The obligations are in US dollars and dated; the assets are in Singapore dollars and, in part, not redeemable on demand.',
+      intent: 'Balanced growth with medium liquidity needs, and USD 8m of dated obligations to 2028.',
+      reality: '19.3% illiquid or gated, majority SGD-denominated, USD cash of about USD 2.1m equivalent.',
+      impact: 'Impact: USD 8.0m of obligations to 2028 · USD 12.5m daily-sellable but currency-mismatched',
+      confirm: ['The exact instalment schedule for the tuition — annual amount and payment dates.', 'Whether the private credit redemption has been accepted for the next gate window.'],
+      next: ['Build a USD ladder: fund the September instalment from the SGD fixed deposit and pre-fund 2027 in USD.', 'Get the redemption confirmation in writing and put the gate window in the calendar.', 'Discuss whether the remaining USD 3m PE commitment should be hedged or partly transferred.'] },
+
+    { id: 'CL-0002', n: 'Ravi Chandrasekaran', lv: 2, sla: '5 business days', prof: 'Growth', meta: '41 · Singapore · UHNW · USD 46.7m',
+      sig: 'LTV at 73.71% against a 75% trigger after a further USD 1.7m drawdown in June.',
+      mm: 'Borrowing against a book that is 71.7% unsellable.',
+      why: 'Meridian Semiconductor is 15.2% against a 15% single-position limit, and USD 4.2m of tax is expected if the secondary sale completes in Q4.',
+      act: 'Collateral review before the Q4 sale process concludes.',
+      src: ['credit_facilities.csv CF-0001', 'holdings.csv @2026-08-26', 'rm_notes N-003, N-004', 'planned_cash_needs.csv', 'event_log 2026-06-05'], conf: 'High confidence',
+      whyNow: ['LTV rose from 61.68% to 75.64% at the June snapshot before easing to 73.71%; the trigger is 75%.', '71.7% of the book is illiquid pre-IPO stock, so a margin call cannot be met from the portfolio itself.'],
+      mmType: 'Collateral vs illiquidity', mmTitle: 'A leveraged position against assets that cannot be sold to cure a margin call, with a tax liability landing in the same window as the sale.',
+      intent: 'Avoid selling liquid assets before the secondary sale completes.', reality: 'USD 6.5m drawn against a book where only USD 13.2m is daily-sellable.',
+      impact: 'Impact: 1.29pp of LTV headroom · USD 4.2m tax conditional on completion',
+      confirm: ['The expected completion date and whether proceeds can be earmarked against the facility.'],
+      next: ['Model a technology drawdown against the facility and agree a pre-committed action.', 'Discuss partial paydown from sale proceeds at completion.'] },
+
+    { id: 'CL-0012', n: 'Cheung Kwok Wing', lv: 2, sla: '5 business days', prof: 'Income', meta: '71 · Hong Kong SAR · UHNW · USD 28.0m', deep: true,
+      sig: 'Income mandate carrying long duration: the 2045 Treasury is at −37.0% unrealised while the drawdown has risen.',
+      mm: 'Retirement income needs against a portfolio built for a 2045 horizon.',
+      why: 'The client is 71, raised his quarterly drawdown for medical costs, and has said he will not sell at a loss.',
+      act: 'Retirement income and liquidity meeting, with a tiered income option.',
+      src: ['holdings.csv @2026-08-26', 'planned_cash_needs.csv CN-012', 'rm_notes N-016', 'market_context UST_10Y_PCT', 'event_log 2026-06-19, 2026-07-29'], conf: 'High confidence',
+      whyNow: ['Fixed income is 66.6% of the portfolio and the longest bond matures in 2045 — the client is 71.', 'The US 10-year moved from 4.05% to 4.71% over the period; the 2.375% 2045 Treasury is at −37.0% unrealised and is 20.8% of the book.', 'The client raised his drawdown to cover medical costs and stated he would rather wait for the bonds to come back than sell at a loss.'],
+      mmType: 'Stated need vs portfolio construction',
+      mmTitle: '"I do not want to sell at a loss" and "I need more income now" cannot both hold in a book where the largest position does not mature for nineteen years.',
+      intent: 'Stable retirement income, USD 1.28m a year confirmed to 2038, high liquidity need.',
+      reality: '66.6% fixed income, heavy long duration, two perpetuals at −15.2% and −42.3%, one shipping equity at +156.6%.',
+      impact: 'Impact: USD 1.28m annual confirmed need · USD 22.9m daily-sellable, so the constraint is behavioural, not mechanical',
+      confirm: ['The real drawdown requirement for the next two years, including medical costs.', 'Whether there is income outside the portfolio — property, pension or family support.'],
+      next: ['Book a retirement income and liquidity conversation, framed around cash flow rather than price.', 'Prepare a tiered income option that shortens duration without crystallising the whole loss at once.', 'Point out the Pacific Orient Shipping position at +156.6% as a funding source that does not realise a loss.'] },
+
+    { id: 'CL-0003', n: 'Margarethe Voss-Brenner', lv: 2, sla: '5 business days', prof: 'Conservative', meta: '58 · Singapore · HNW · USD 22.2m',
+      sig: 'Conservative mandate holding 71.5% equity against a 30% maximum, with Nordvind Industrial at 18.4%.',
+      mm: 'An inherited portfolio that has never been matched to the beneficiary\u2019s risk profile.',
+      why: 'EUR 3.4m of German inheritance tax is confirmed for Q4, and the client has asked that nothing be changed while she is grieving.',
+      act: 'A gentle suitability conversation, anchored on the tax payment rather than on risk.',
+      src: ['holdings.csv @2026-08-26', 'mandates.csv CONS', 'planned_cash_needs.csv', 'rm_notes N-005, N-006'], conf: 'Medium confidence',
+      whyNow: ['Equity is 71.5% of a mandate capped at 30%; fixed income is 9.1% against a 45% floor.', 'EUR 3.4m of inheritance tax is confirmed between Oct and Dec 2026, and tax domicile is Germany, not Singapore.'],
+      mmType: 'Inherited allocation vs stated profile', mmTitle: 'The portfolio still reflects the deceased\u2019s risk appetite, not the beneficiary\u2019s conservative profile and near-term tax obligation.',
+      intent: 'Conservative, risk tolerance 2, and an explicit request to make no changes for now.', reality: '71.5% equity with one industrial name at 18.4%.',
+      impact: 'Impact: EUR 3.4m due within four months · mandate breach on file since transfer-in',
+      confirm: ['Whether the tax payment can be funded without selling the holdings she has an attachment to.'],
+      next: ['Lead with the funding of the tax instalment, not with the mandate breach.', 'Document the deviation and the client instruction on file in the meantime.'] },
+
+    { id: 'CL-0017', n: 'Fong Enterprises Family Office', lv: 2, sla: '5 business days', prof: 'Balanced', meta: 'Hong Kong SAR · UHNW · USD 87.9m',
+      sig: 'USD 15.8m of commitments callable from Oct 2026 against a 27.4% illiquid sleeve.',
+      mm: 'Commitments already made against liquidity that may not be there when the call arrives.',
+      why: 'Meridian PE VII is 35.3% of the alternatives sleeve against a 25% limit, and the private credit fund is gated.',
+      act: 'Commitment funding plan with the family office CFO.',
+      src: ['commitments.csv COM-001, COM-002', 'holdings.csv @2026-08-26', 'mandates.csv ALTS', 'rm_notes N-022, N-023'], conf: 'High confidence',
+      whyNow: ['USD 14.0m remains uncalled on Meridian PE VII and USD 1.8m on the infrastructure debt fund, with call windows opening Q4 2026.', 'The alternatives sleeve breaches its 25% single-position limit twice, and the private credit holding is gated.'],
+      mmType: 'Commitments vs available liquidity', mmTitle: 'Uncalled commitments are funded on the assumption that the rest of the sleeve is sellable; a quarter of it is not.',
+      intent: 'G2 wants the core mandate conservative; G3 wants more technology and venture.', reality: 'Equity 56.2% against a 55% mandate maximum and 27.4% illiquid.',
+      impact: 'Impact: USD 15.8m callable from Q4 2026 · USD 54.6m daily-sellable across the household',
+      confirm: ['Which entity funds the calls and whether a standby facility is preferred to selling.'],
+      next: ['Model the worst-case call schedule against daily-liquid assets.', 'Put the G2/G3 allocation split on the investment committee agenda.'] },
+
+    { id: 'CL-0004', n: 'Chalermchai Suphanburi', lv: 2, sla: '5 business days', prof: 'Income', meta: '66 · Thailand · UHNW · USD 33.5m',
+      sig: 'A client email from 19 August asking whether to move everything to deposits is still unanswered.',
+      mm: 'A retirement income target that the current construction has not been tested against.',
+      why: 'He retires in Q2 2027 needing USD 1.45m a year; Pacific Rim perpetual is 11.4% against a 10% limit; KYC falls due 30 September.',
+      act: 'Reply today and book the retirement income review.',
+      src: ['rm_notes N-007, N-028', 'holdings.csv @2026-08-26', 'planned_cash_needs.csv', 'clients.csv kyc_review_due'], conf: 'Medium confidence',
+      whyNow: ['The email has been open for eight days and asks a question that deserves a modelled answer, not a reassurance.', 'USD 1.45m a year is confirmed from Q2 2027 for eighteen years.'],
+      mmType: 'Stated plan vs untested construction', mmTitle: 'A confirmed retirement income requirement from Q2 2027 that has not been modelled against the portfolio\u2019s actual yield and duration.',
+      intent: 'Retire Q2 2027, hand over the business, draw USD 1.45m a year.', reality: 'Income mandate with a single perpetual at 11.4% against a 10% limit.',
+      impact: 'Impact: USD 1.45m per year from Q2 2027 · KYC due 30 Sep',
+      confirm: ['Whether the USD 1.45m is net of Thai tax and whether it is indexed.'],
+      next: ['Reply to the email with a date for the review, not with a view on rates.', 'Model the income the portfolio actually produces against the requirement.'] },
+
+    { id: 'CL-0005', n: 'Aishah binti Rahman', lv: 3, sla: '30 days', prof: 'Sustainable Balanced', meta: '47 · Malaysia · HNW · USD 19.4m',
+      sig: 'A sustainable mandate holding an excluded energy fund, with equity at 67.7% against a 55% maximum.',
+      mm: 'The family\u2019s stated sustainability policy and the holdings do not agree.',
+      why: 'The client believes the portfolio is fully aligned and was not aware of the energy holding.',
+      act: 'Prepare exclusion remediation options before the next review.',
+      src: ['holdings.csv @2026-08-26', 'instruments.csv sustainability_excluded', 'mandates.csv SUSBAL', 'rm_notes N-008'], conf: 'High confidence',
+      whyNow: ['An instrument flagged as excluded under the sustainable mandate is held in the portfolio.', 'Equity is 67.7% against a 55% mandate maximum.'],
+      mmType: 'Stated policy vs holdings', mmTitle: 'The client reviews the policy herself and believes it is being applied; one holding says otherwise.',
+      intent: 'Sustainability policy adopted by the family in 2024.', reality: 'An excluded energy holding and an equity band breach.',
+      impact: 'Impact: reputational rather than financial — but it is the client\u2019s stated priority',
+      confirm: ['Whether the holding entered before the policy was adopted.'],
+      next: ['Prepare two compliant replacements before raising it.', 'Add the exclusion screen to the quarterly report.'] },
+
+    { id: 'CL-0016', n: 'Yamamoto Kenji', lv: 3, sla: '30 days', prof: 'Balanced', meta: '55 · Hong Kong SAR · HNW · USD 14.5m',
+      sig: 'Equity at 67.7% against a 55% maximum, with Kanto Pharma at 20.1% against a 12% limit.',
+      mm: 'Yen retirement income planned from a portfolio that holds almost no yen.',
+      why: 'JPY 18m a year already supports his parents, and retirement to Japan is planned for 2030.',
+      act: 'Add the currency plan to the next meeting agenda.',
+      src: ['holdings.csv @2026-08-26', 'mandates.csv BAL', 'planned_cash_needs.csv', 'rm_notes N-021'], conf: 'Medium confidence',
+      whyNow: ['A single equity position is 20.1% of the portfolio against a 12% limit.', 'JPY obligations run to 2034 with a 2030 retirement in Japan, against a book with almost no yen assets.'],
+      mmType: 'Future currency need vs asset currency', mmTitle: 'A yen retirement funded from a non-yen portfolio, with four years to plan for it.',
+      intent: 'Retire to Japan in 2030 and draw yen income.', reality: 'Concentrated non-yen equity.',
+      impact: 'Impact: JPY 18m per year now, full yen income from 2030',
+      confirm: ['Whether he intends to sell the concentrated holding before retirement.'],
+      next: ['Prepare a staged yen accumulation plan.', 'Discuss trimming the single position over two tax years.'] },
+
+    { id: 'CL-0009', n: 'Andreas Lindqvist', lv: 3, sla: '30 days', prof: 'Balanced', meta: '61 · Singapore · UHNW · USD 31.6m',
+      sig: 'Cash at 45.0% against an 18% mandate maximum, undeployed since 2024.',
+      mm: 'A deployment plan agreed twice and executed neither time.',
+      why: 'Third attempt at the same conversation; USD 1.1m of private equity commitments remains uncalled.',
+      act: 'Bring a staged deployment proposal rather than a full plan.',
+      src: ['holdings.csv @2026-08-26', 'mandates.csv BAL', 'commitments.csv COM-004', 'rm_notes N-013'], conf: 'High confidence',
+      whyNow: ['Cash is 45.0% against an 18% maximum and fixed income 14.5% against a 25% minimum.', 'The allocation was agreed in October 2024 and again in June 2025 without being executed.'],
+      mmType: 'Agreed plan vs execution', mmTitle: 'The mandate breach here is inaction, and two prior agreements suggest the plan itself is the problem.',
+      intent: 'Balanced mandate agreed twice.', reality: '45% cash for two years.',
+      impact: 'Impact: opportunity cost, plus a persistent mandate breach on file',
+      confirm: ['What actually stopped execution the previous two times.'],
+      next: ['Propose a small first tranche with a fixed date instead of the full allocation.'] },
+
+    { id: 'CL-0007', n: 'Alistair Pemberton-Hale', lv: 3, sla: '30 days', prof: 'Balanced', meta: '72 · Singapore · UHNW · USD 40.0m',
+      sig: 'Commodities at 18.9% against a 10% mandate maximum after further gold buying.',
+      mm: 'A hedge that has grown into a position through conviction and performance.',
+      why: 'A USD 12m foundation endowment is planned for 2027 and he wants to fund it from appreciated assets.',
+      act: 'Prepare a gift-in-kind and rebalancing plan that solves both at once.',
+      src: ['holdings.csv @2026-08-26', 'mandates.csv BAL', 'planned_cash_needs.csv', 'rm_notes N-010, N-011', 'event_log 2026-01-26'], conf: 'High confidence',
+      whyNow: ['Commodities are 18.9% of a mandate capped at 10% after gold rose roughly 64% in 2025 and traded above USD 5,000.', 'The 2027 endowment is to be funded from appreciated assets, which the gold position now is.'],
+      mmType: 'Hedge sizing vs conviction', mmTitle: 'The band breach and the endowment funding question have the same answer.',
+      intent: 'Fund a USD 12m foundation from appreciated assets in 2027.', reality: 'Commodities at nearly twice the mandate maximum.',
+      impact: 'Impact: USD 12m endowment in 2027 · 8.9pp above the commodity band',
+      confirm: ['The foundation\u2019s legal structure and whether it can receive assets in kind.'],
+      next: ['Model a gift in kind of the appreciated commodity holding against a cash gift.'] },
+
+    { id: 'CL-0018', n: 'Elena Marchetti-Wong', lv: 3, sla: '30 days', prof: 'Balanced', meta: '44 · Hong Kong SAR · HNW · USD 22.6m',
+      sig: 'Gold at 14.0% against a 10% maximum, originally sized as a 5% hedge.',
+      mm: 'The position size was never revisited after the thesis worked.',
+      why: 'Fixed income has fallen to 23.0% against a 25% minimum as a result.',
+      act: 'Rebalancing discussion at the next review.',
+      src: ['holdings.csv @2026-08-26', 'mandates.csv BAL', 'rm_notes N-024'], conf: 'Medium confidence',
+      whyNow: ['A 5% hedge is now 14.0% of the portfolio through appreciation alone.'],
+      mmType: 'Position sizing drift', mmTitle: 'A hedge that became a position, described by the client as "the only thing that has worked".',
+      intent: 'Gold as a 5% hedge.', reality: '14.0% of the portfolio, with fixed income pushed below its floor.',
+      impact: 'Impact: 4.0pp above the band, 2.0pp below the fixed income floor',
+      confirm: ['Whether she still regards it as a hedge or now as a position.'],
+      next: ['Offer a trim back to 10% framed as taking the win, not as a view on gold.'] },
+
+    { id: 'CL-0013', n: 'Zhang Meiling', lv: 3, sla: '30 days', prof: 'Growth', meta: '45 · Hong Kong SAR · UHNW · USD 37.0m',
+      sig: 'Helios Cloud Systems at 15.4% against a 15% single-position limit.',
+      mm: 'The client wants to add to the exposure that is already over the limit.',
+      why: 'She sees the June technology drawdown as a buying opportunity; LTV is comfortable at 20.4%.',
+      act: 'Have the concentration conversation before the next purchase, not after.',
+      src: ['holdings.csv @2026-08-26', 'mandates.csv GROW', 'credit_facilities.csv CF-0003', 'rm_notes N-017', 'event_log 2026-06-05'], conf: 'Medium confidence',
+      whyNow: ['A single technology name is 15.4% against a 15% limit, and the client has asked to add.'],
+      mmType: 'Concentration vs stated diversification', mmTitle: 'Adding to the position would take a documented breach and make it deliberate.',
+      intent: 'Buy the technology drawdown.', reality: 'Already 0.4pp above the single-position limit.',
+      impact: 'Impact: mandate breach becomes client-directed if the purchase proceeds',
+      confirm: ['Whether she will accept a documented waiver rather than a rebalance.'],
+      next: ['Show the June drawdown\u2019s effect on her collateral value before discussing the purchase.'] },
+
+    { id: 'CL-0019', n: 'Abdullah Al-Mansoori', lv: 3, sla: '30 days', prof: 'Balanced Growth', meta: '49 · UAE · UHNW · USD 32.2m',
+      sig: 'A shipping and energy note sits alongside the client\u2019s own energy business.',
+      mm: 'Financial assets amplifying the business rather than diversifying it.',
+      why: 'A USD 5m family office seed is planned for 2027 and he has asked what happens if the Strait reopens.',
+      act: 'Run both Hormuz scenarios before the meeting.',
+      src: ['holdings.csv @2026-08-26', 'instruments.csv underlying_reference', 'rm_notes N-025, N-026', 'event_log 2026-08-05'], conf: 'High confidence',
+      whyNow: ['The structured note references the same charter-rate and energy exposure as the client\u2019s operating business.', 'He has explicitly asked for the reopening scenario, which the workbench can answer.'],
+      mmType: 'Source of wealth vs portfolio', mmTitle: 'The portfolio doubles the business exposure at exactly the point the client is planning to draw USD 5m from it.',
+      intent: 'Charter rates stay elevated while the Strait situation is unresolved.', reality: 'A note whose payoff depends on the same thesis as his business.',
+      impact: 'Impact: USD 5m seed capital planned for 2027',
+      confirm: ['Whether the family office seed comes from the portfolio or from business cash.'],
+      next: ['Prepare both the reopening and escalation scenarios side by side.'] },
+
+    { id: 'CL-0001', n: 'Hartono Wijaya Kusuma', lv: 3, sla: '30 days', prof: 'Balanced Growth', meta: '34 · Singapore · UHNW · USD 46.6m',
+      sig: 'Energy exposure added on top of a family coal and gas business.',
+      mm: 'Second-generation portfolio tracking the first generation\u2019s business risk.',
+      why: 'An SGD 9m property deposit is likely in H1 2027; LTV is 59.2% with headroom.',
+      act: 'Note for the annual review; no immediate action.',
+      src: ['holdings.csv @2026-08-26', 'credit_facilities.csv CF-0005', 'rm_notes N-001, N-002'], conf: 'Medium confidence',
+      whyNow: ['The client asked for more energy exposure in April, on top of the family group\u2019s coal and gas earnings.'],
+      mmType: 'Family business vs portfolio', mmTitle: 'He is taking over the family treasury function and adding the family\u2019s own sector risk to his portfolio.',
+      intent: 'Positive on coal and gas pricing.', reality: 'The family group is already that trade.',
+      impact: 'Impact: SGD 9m deposit likely H1 2027 · LTV 59.2%',
+      confirm: ['Whether the property purchase will be funded from the facility.'],
+      next: ['Raise the combined exposure at the annual review with the group treasury picture.'] },
+
+    { id: 'CL-0020', n: 'Grace Adeyemi-Lim', lv: 4, sla: 'No deadline', prof: 'Growth', meta: '36 · Hong Kong SAR · HNW · USD 19.1m',
+      sig: 'Healthcare concentration mirrors the client\u2019s own clinics group.', mm: 'Known and accepted by the client.',
+      why: 'A Hong Kong property purchase is planned for 2027 and USD 0.9m of commitments remain uncalled.',
+      act: 'Log and revisit at the next review.',
+      src: ['holdings.csv @2026-08-26', 'commitments.csv COM-005', 'rm_notes N-027'], conf: 'Medium confidence',
+      whyNow: ['The client is already aware her wealth and her largest holdings are in the same sector.'],
+      mmType: 'Source of wealth vs portfolio', mmTitle: 'Acknowledged concentration with no near-term trigger.',
+      intent: 'Portfolio growth alongside business expansion.', reality: 'Same-sector exposure, accepted.',
+      impact: 'Impact: USD 3.6m property purchase likely from Q2 2027',
+      confirm: ['The funding source for the 2027 purchase.'], next: ['Revisit at the annual review.'] },
+
+    { id: 'CL-0008', n: 'Chen Wei Ling', lv: 4, sla: 'No deadline', prof: 'Balanced', meta: '52 · Singapore · HNW · USD 12.0m',
+      sig: 'SGD 420k a year of university fees from 2027 is fully covered by daily-liquid assets.', mm: 'None identified.',
+      why: 'KYC review falls due 11 September; otherwise nothing outstanding.',
+      act: 'Confirm the funding path at the next review.',
+      src: ['planned_cash_needs.csv', 'holdings.csv @2026-08-26', 'rm_notes N-012'], conf: 'High confidence',
+      whyNow: ['USD 10.3m of the USD 12.0m book is daily-sellable against SGD 420k a year of fees.'],
+      mmType: 'None', mmTitle: 'No mismatch detected. The obligation is covered and the profile matches the allocation.',
+      intent: 'Fund two children through university from 2027.', reality: 'Fully covered by liquid assets.',
+      impact: 'Impact: none — coverage ratio comfortable',
+      confirm: ['Whether fees are paid in SGD or GBP.'], next: ['Diarise the KYC review for 11 September.'] },
+
+    { id: 'CL-0015', n: 'Kim Do-Yoon', lv: 4, sla: 'No deadline', prof: 'Dynamic Opportunistic', meta: '38 · Hong Kong SAR · HNW · USD 15.0m',
+      sig: 'Energy and shipping notes performing as the risk premium re-widens.', mm: 'Within mandate and deliberately taken.',
+      why: 'Risk tolerance is 9 of 10 and the positions are inside the mandate.',
+      act: 'Monitor.',
+      src: ['holdings.csv @2026-08-26', 'rm_notes N-020', 'event_log 2026-08-05'], conf: 'High confidence',
+      whyNow: ['The August naval blockade re-widened the energy risk premium the client positioned for in March.'],
+      mmType: 'None', mmTitle: 'The position matches the stated view and the mandate. Nothing to reconcile.',
+      intent: 'The most aggressive expression of a Middle East escalation view.', reality: 'Exactly that, inside the mandate.',
+      impact: 'Impact: none currently — positions within limits',
+      confirm: ['Whether he wants a defined exit level.'], next: ['Monitor; offer an exit discussion if the premium narrows.'] },
+
+    { id: 'CL-0010', n: 'Priya Nair Menon', lv: 4, sla: 'No deadline', prof: 'Sustainable Balanced', meta: '29 · Singapore · HNW · USD 8.2m',
+      sig: 'Sustainability screening is clean and the client reviews it herself.', mm: 'None identified.',
+      why: 'She wants to increase her monthly contribution — an opportunity rather than a risk.',
+      act: 'Prepare a contribution increase proposal.',
+      src: ['holdings.csv @2026-08-26', 'instruments.csv sustainability_excluded', 'rm_notes N-014'], conf: 'High confidence',
+      whyNow: ['She challenged two holdings herself and both passed the screen.'],
+      mmType: 'None', mmTitle: 'No mismatch. This is a growth conversation, not a risk one.',
+      intent: 'Increase monthly contributions.', reality: 'A clean, compliant, well-understood portfolio.',
+      impact: 'Impact: none — opportunity only',
+      confirm: ['The contribution amount she has in mind.'], next: ['Prepare a contribution and allocation proposal.'] }
+  ];
+
+  DEEP = {
+    'CL-0014': {
+      subline: 'Property developer · Hong Kong SAR · UHNW · Advisory Balanced (PF-0016) · booking centre Hong Kong',
+      kpis: [ { label: 'Total AUM', value: 'USD 26.5m' }, { label: 'Lombard LTV', value: '69.41%', color: '#B3261E' }, { label: 'Daily sellable', value: 'USD 11.4m' }, { label: 'HK property', value: '49.0%', color: '#B3261E' } ],
+      profileRows: [ { label: 'Risk profile', value: 'Balanced (5 / 10) — neutral suitability label' }, { label: 'Life stage', value: 'Peak earning years' }, { label: 'Source of wealth', value: 'Property development, Hong Kong' }, { label: 'Objectives', value: 'Grow capital while funding an active development pipeline' }, { label: 'Residence / domicile', value: 'Hong Kong SAR / Hong Kong SAR' }, { label: 'Liquidity needs', value: 'High' }, { label: 'KYC review due', value: '22 September 2026' } ],
+      ccy: 'HKD m', snapshots: [ ['31 Dec', 219.5], ['27 Feb', 245.5], ['31 Mar', 222.8], ['30 Jun', 212.2], ['26 Aug', 206.9] ],
+      snapshotNote: 'Down 5.8% from the December snapshot and 15.7% from the February peak, driven by the Golden Harbour complex and the accumulator, not by withdrawals.',
+      positionsNote: 'Advisory Balanced mandate · 8 positions · HKD reporting',
+      holdings: [
+        { k: 'prop', name: 'Direct Property — Mid-Levels Apartment', cls: 'Alternatives', w: 19.6, usd: 5186, pnl: 44.6, liq: 'Illiquid', adv: 0, flag: 'Single-position limit 12% exceeded · no lending value' },
+        { k: 'prb', name: 'Pacific Rim Bank 4.75% Perpetual', cls: 'Fixed Income', w: 17.6, usd: 4653, pnl: -14.5, liq: 'Weekly', adv: 50, flag: 'Single-position limit 12% exceeded' },
+        { k: 'gcf', name: 'Greater China Equity Fund', cls: 'Equity', w: 13.8, usd: 3667, pnl: -12.0, liq: 'Daily', adv: 60 },
+        { k: 'ahy', name: 'Asia High Yield Bond Fund', cls: 'Fixed Income', w: 13.8, usd: 3645, pnl: -15.8, liq: 'Daily', adv: 50 },
+        { k: 'ghp', name: 'Golden Harbour Properties 5.25% Perpetual', cls: 'Fixed Income', w: 12.9, usd: 3408, pnl: -41.6, liq: 'Weekly', adv: 50, flag: 'Single-position limit 12% exceeded · same issuer as two other holdings' },
+        { k: 'ghe', name: 'Golden Harbour Properties Ltd', cls: 'Equity', w: 9.5, usd: 2528, pnl: -47.4, liq: 'Daily', adv: 50, flag: 'Same issuer as the perpetual and the accumulator' },
+        { k: 'acc', name: 'Accumulator ref. Golden Harbour Properties Ltd, 12M', cls: 'Structured', w: 7.0, usd: 1866, pnl: -41.7, liq: 'Illiquid', adv: 0, flag: 'Look-through: daily accumulation at HKD 17.20, knock-out HKD 19.80, double-up below strike' },
+        { k: 'cash', name: 'HKD Call Deposit', cls: 'Cash', w: 5.8, usd: 1536, pnl: 0, liq: 'Daily', adv: 90 }
+      ],
+      facility: { id: 'CF-0002 · Lombard, HKD', summary: 'Limit HKD 70m · drawn HKD 58m · trigger 70.00%', trigger: 70,
+        series: [ ['31 Dec 2025', 53.93], ['27 Feb 2026', 53.53], ['31 Mar 2026', 65.62], ['30 Jun 2026', 67.96], ['26 Aug 2026', 69.41] ],
+        triggerNote: 'Headroom has fallen from HKD 44.4m to HKD 25.6m. A further 0.85% fall in lending value touches the trigger.' },
+      ladder: [ ['Daily', 43.0, '#14483F'], ['Weekly', 30.5, '#5B7F72'], ['Illiquid', 26.6, '#B3261E'] ],
+      needs: [ { label: 'Mid-Levels redevelopment equity contribution', amount: 'HKD 60m', meta: 'Nov 2026 → Jun 2027 · one-off · Confirmed' } ],
+      notes: [ { meta: 'N-019 · 11 Aug 2026 · Meeting', text: 'Redevelopment project needs an HKD 60m equity contribution by mid-2027. Client expects to fund it partly from the portfolio. Reviewed what is actually sellable. He was surprised how little of it is liquid.' }, { meta: 'N-018 · 5 Mar 2026 · Call', text: 'Accumulator settlements are running against the client. Drew a further HKD 4m on the facility. Client remains convinced the Hong Kong property market turns this year. I pointed out that the perpetual, the shares, the accumulator and his own development business are all the same bet. He said that is why he is confident.' } ],
+      shocks: {
+        prop20: { title: 'Hong Kong property −20%', desc: 'A 20% fall in Hong Kong residential and developer valuations, with credit spreads on the same issuer widening.', assumption: 'Assumption: the accumulator settles at the doubled-up rate below strike. Advance rates are held constant; in practice the credit team may cut them, which would worsen the outcome.',
+          map: { prop: -20, ghe: -20, ghp: -12, acc: -38, gcf: -6, ahy: -4, prb: -3 } },
+        rates50: { title: 'Rates +50bp', desc: 'The US 10-year moves from 4.71% to 5.21% and Asian credit spreads follow.', assumption: 'Assumption: parallel shift, no issuer-specific repricing beyond duration.', map: { ghp: -6, prb: -6.5, ahy: -3.5, gcf: -2 } },
+        hormuzUp: { title: 'Hormuz escalates', desc: 'Further disruption re-widens the energy risk premium and pressures Asian risk assets.', assumption: 'Assumption: transmission through Asian equity and high yield only; the client holds no direct energy exposure.', map: { gcf: -8, ahy: -5, ghe: -6, ghp: -4 } },
+        hormuzDown: { title: 'Hormuz reopens', desc: 'Shipping normalises, the energy premium unwinds and Asian risk assets recover.', assumption: 'Assumption: recovery is partial and does not restore the February peak.', map: { gcf: 5, ahy: 3, ghe: 4, ghp: 3 } }
+      },
+      meeting: {
+        blocks: [
+          { title: '30-second RM summary', rule: '#14483F', lines: ['Lau Chi Ming is 0.59 percentage points from a margin call on an HKD 58m Lombard facility, and he has an HKD 60m equity contribution confirmed for his redevelopment project from November. Four positions worth 49% of the portfolio are the same Hong Kong property bet as his business. Only USD 11.4m of the book is daily-sellable. This is a credit and funding conversation, not an investment view.'] },
+          { title: 'Client explanation', rule: '#5B7F72', lines: ['Your facility is secured on the portfolio, and the value the bank can lend against has fallen from HKD 96.4m to HKD 83.6m since December while the drawn amount rose to HKD 58m. That puts the loan-to-value at 69.41% against a 70% trigger.', 'Separately, the Mid-Levels project needs HKD 60m of equity from November. Of the portfolio, about HKD 89m can be sold within a day. The property, the accumulator and the two Golden Harbour positions cannot be sold quickly, and their value moves with the same market as the project.'] },
+          { title: 'Three questions to ask', rule: '#9B7C3A', lines: ['Can the HKD 60m be staged, and what is the contractual latest date for each tranche?', 'Is there funding available outside the portfolio — business cash flow, or a facility at project level?', 'If the bank reduced what it will lend against Golden Harbour, how would you want to respond: paydown, or posting other collateral?'] },
+          { title: 'Directions worth discussing', rule: '#5B7F72', lines: ['A partial paydown now, funded from the HKD call deposit and part of the Greater China fund, to restore headroom before the trigger is touched.', 'Moving the project funding to a term facility at project level rather than drawing further on the Lombard.', 'Reducing one of the three Golden Harbour exposures — the client keeps the thesis but stops holding it four times over.'] },
+          { title: 'Refer and confirm', rule: '#B3261E', lines: ['Credit: confirm current advance rates on Golden Harbour instruments and whether a review is scheduled.', 'The accumulator settlement schedule to the end of its 12-month term — not in the dataset, needs the term sheet.', 'Whether the client has a waiver on file for the three single-position breaches.'] }
+        ],
+        checks: ['LTV 69.41% — credit_facilities.csv CF-0002, 26 Aug 2026', 'Lending value HKD 83,565,930 — recomputed from holdings × advance rate', 'HKD 60m need — planned_cash_needs.csv CN-013, Confirmed', 'Daily-sellable USD 11.4m — holdings.csv, liquidity_tier Daily', '49.0% property cluster — four instruments, look-through applied'],
+        guards: ['No trade has been proposed and no order can be placed from this screen.', 'No probability is attached to any scenario.', 'Tax and legal points are flagged for referral, not answered.', 'The draft is not client-ready until you approve it.']
+      },
+      passport: { rule: 'Collateral headroom breach warning — Lombard LTV within 1pp of the margin trigger', meta: 'Rule LTV-02 · deterministic · computed 27 Aug 2026 on the 26 Aug snapshot',
+        formula: 'lending_value = Σ (market_value_base × advance_rate)\n= HKD 83,565,930\nLTV = drawn ÷ lending_value = 58,000,000 ÷ 83,565,930 = 69.41%\ntrigger − LTV = 70.00% − 69.41% = 0.59pp\nheadroom = lending_value − drawn = HKD 25,565,930',
+        inputs: [ ['Drawn amount', 'HKD 58,000,000', 'credit_facilities.csv CF-0002'], ['Collateral market value', 'HKD 206,878,860', 'credit_facilities.csv CF-0002'], ['Lending value after haircuts', 'HKD 83,565,930', 'holdings.csv × advance_rate_pct'], ['Margin call trigger', '70.00%', 'credit_facilities.csv margin_call_ltv_pct'], ['Confirmed future need', 'HKD 60,000,000', 'planned_cash_needs.csv CN-013'], ['Daily-sellable assets', 'USD 11,410,000', 'holdings.csv liquidity_tier = Daily'] ],
+        events: [ ['2026-06-19', 'High', 'US 10-year Treasury yield rises to about 4.46%, near its highest level in more than a year. Transmission: long-duration fixed income.'], ['2026-07-29', 'High', 'Federal Reserve holds at 3.50–3.75% with three dissents; the 10-year reaches 4.71%. Transmission: duration, growth equity valuations.'] ],
+        governance: ['Mandate BAL: equity 23.4% against a 30% minimum; three positions above the 12% single-position limit.', 'Service model is Advisory — positions are client-directed and the breaches are documented, not discretionary errors.', 'RM note N-018 records that the client was told the exposures are one bet and accepted it.', 'No waiver for the single-position breaches was found on file.'],
+        uncertainty: ['The Mid-Levels apartment is marked at the last valuation date; direct property marks lag.', 'The accumulator settlement schedule is not in the dataset — the term sheet is required.', 'Advance rates are the current published rates; the credit team may revise them without a market move.'],
+        boundaries: ['Permitted: schedule a credit review, contact the client, refer to credit or risk, run scenarios.', 'Not permitted: any instruction to buy or sell, any commitment on advance rates, any tax conclusion.'] }
+    },
+
+    'CL-0012': {
+      subline: 'Retired · Hong Kong SAR · UHNW · Retirement Income Mandate (PF-0014, discretionary) · booking centre Hong Kong',
+      kpis: [ { label: 'Total AUM', value: 'USD 28.0m' }, { label: 'Fixed income', value: '66.6%' }, { label: 'Longest maturity', value: '2045', color: '#A85D14' }, { label: 'Annual drawdown', value: 'USD 1.28m' } ],
+      profileRows: [ { label: 'Risk profile', value: 'Income (3 / 10) — neutral suitability label' }, { label: 'Life stage', value: 'Retired' }, { label: 'Source of wealth', value: 'Sale of a manufacturing business' }, { label: 'Objectives', value: 'Stable income, capital preservation' }, { label: 'Residence / domicile', value: 'Hong Kong SAR / Hong Kong SAR' }, { label: 'Liquidity needs', value: 'High' }, { label: 'KYC review due', value: '4 October 2026' } ],
+      ccy: 'USD m', snapshots: [ ['31 Dec', 30.1], ['27 Feb', 30.4], ['31 Mar', 29.3], ['30 Jun', 28.4], ['26 Aug', 28.0] ],
+      snapshotNote: 'Down 7.0% since December. Most of the fall is duration, not withdrawals: the 2045 Treasury alone is 20.8% of the book at −37.0% unrealised.',
+      positionsNote: 'Discretionary income mandate · 12 positions · USD reporting',
+      holdings: [
+        { k: 'ust', name: 'US Treasury 2.375% due 2045', cls: 'Fixed Income', w: 20.8, usd: 5820, pnl: -37.0, liq: 'Daily', adv: 90, flag: 'Maturity 2045 — the client is 71' },
+        { k: 'ig', name: 'Global Investment Grade Corporate Bond Fund', cls: 'Fixed Income', w: 16.7, usd: 4670, pnl: -7.4, liq: 'Daily', adv: 75 },
+        { k: 'aig', name: 'Asia Investment Grade Credit Fund', cls: 'Fixed Income', w: 15.1, usd: 4226, pnl: -6.7, liq: 'Daily', adv: 75 },
+        { k: 'prb', name: 'Pacific Rim Bank 4.75% Perpetual', cls: 'Fixed Income', w: 9.1, usd: 2538, pnl: -15.2, liq: 'Weekly', adv: 50, flag: 'Perpetual — no maturity date to hold to' },
+        { k: 'inf', name: 'Global Listed Infrastructure Fund', cls: 'Equity', w: 6.0, usd: 1678, pnl: 30.9, liq: 'Daily', adv: 65 },
+        { k: 'dev', name: 'Global Developed Equity Index Fund', cls: 'Equity', w: 5.9, usd: 1666, pnl: 45.0, liq: 'Daily', adv: 65 },
+        { k: 'shp', name: 'Pacific Orient Shipping Ltd', cls: 'Equity', w: 5.8, usd: 1634, pnl: 156.6, liq: 'Daily', adv: 50, flag: 'Largest gain in the book — a funding source that realises no loss' },
+        { k: 'ghp', name: 'Golden Harbour Properties 5.25% Perpetual', cls: 'Fixed Income', w: 5.1, usd: 1420, pnl: -42.3, liq: 'Weekly', adv: 50, flag: 'Perpetual, Hong Kong property issuer' },
+        { k: 'reit', name: 'Singapore REIT Income Fund', cls: 'Equity', w: 4.4, usd: 1223, pnl: -19.2, liq: 'Daily', adv: 55 },
+        { k: 'infd', name: 'Global Infrastructure Debt Fund', cls: 'Alternatives', w: 4.3, usd: 1202, pnl: 0.2, liq: 'Quarterly Gate', adv: 0, flag: 'Quarterly gate · 0% advance rate' }
+      ],
+      ladder: [ ['Daily', 81.8, '#14483F'], ['Weekly', 13.9, '#5B7F72'], ['Gated', 4.3, '#A85D14'] ],
+      needs: [ { label: 'Living expenses and medical care', amount: 'USD 1.28m', meta: '2026 → 2038 · annual · Confirmed · drawdown raised in July' } ],
+      notes: [ { meta: 'N-016 · 16 Jul 2026 · Call', text: 'Client increased his quarterly drawdown to cover medical costs. He asked why his income portfolio has lost money in a year when he was told bonds were the safe part. Explained duration. He said he does not want to sell anything at a loss and would rather wait for the bonds to come back. Note that he is 71 and the longest bond does not mature until 2045.' } ],
+      shocks: {
+        rates50: { title: 'Rates +50bp', desc: 'The US 10-year moves from 4.71% to 5.21%, extending the move that has already driven this portfolio.', assumption: 'Assumption: parallel shift; duration estimated from maturity and coupon, not from a full analytic.', map: { ust: -8.2, ig: -3.1, aig: -2.7, prb: -4.2, ghp: -4.5, reit: -3.0 } },
+        rates_down: { title: 'Rates −50bp', desc: 'The easing the client is implicitly waiting for.', assumption: 'Assumption: symmetric duration response. Even here the 2045 Treasury remains well below cost.', map: { ust: 8.6, ig: 3.2, aig: 2.8, prb: 4.4, ghp: 4.6, reit: 3.1 } },
+        hormuzUp: { title: 'Hormuz escalates', desc: 'A renewed energy shock lifts inflation expectations and long yields with them.', assumption: 'Assumption: the shipping position benefits; the long bond does not.', map: { ust: -5.5, ig: -2.2, aig: -2.0, shp: 14, reit: -3.5 } },
+        prop20: { title: 'Hong Kong property −20%', desc: 'Tests the Golden Harbour perpetual held in an income mandate.', assumption: 'Assumption: contagion limited to the Hong Kong property issuer and Asian credit.', map: { ghp: -14, aig: -1.5, reit: -4 } }
+      },
+      meeting: {
+        blocks: [
+          { title: '30-second RM summary', rule: '#14483F', lines: ['Cheung Kwok Wing is 71, has just raised his drawdown for medical costs, and has told us he will not sell at a loss. His income portfolio is 66.6% fixed income and its largest position matures in 2045 at −37%. The cash flow is not actually at risk — USD 22.9m is daily-sellable — but the way he is thinking about it is. This is a cash-flow conversation, framed away from price.'] },
+          { title: 'Client explanation', rule: '#5B7F72', lines: ['When interest rates rise, the price of a bond you already own falls, and the longer the bond, the more it falls. The 2045 Treasury has fallen 37% for that reason, not because anyone doubts it will be repaid.', 'The question is not whether it comes back — held to 2045 it does. The question is whether you want your income to depend on a bond that matures when you are ninety.'] },
+          { title: 'Three questions to ask', rule: '#9B7C3A', lines: ['What do you actually need to draw over the next two years, including the medical costs?', 'Is there income outside the portfolio — property, pension, or family support?', 'If we could raise your income without selling the Treasury at a loss, would that interest you?'] },
+          { title: 'Directions worth discussing', rule: '#5B7F72', lines: ['A tiered income structure: fund the next two years from the shortest-dated holdings so nothing long has to be sold under pressure.', 'The Pacific Orient Shipping position is up 156.6%. Trimming a gain is not selling at a loss, and it funds more than a year of drawdown.', 'The two perpetuals have no maturity to hold to. If "wait for it to come back" is the plan, they are the positions where that plan does not apply.'] },
+          { title: 'Refer and confirm', rule: '#B3261E', lines: ['Fixed income specialist: a duration-shortening path that does not crystallise the full loss at once.', 'Wealth planning: whether the medical cost trajectory should change the drawdown policy.', 'Confirm the current quarterly drawdown amount — the note says it was raised but does not state the new figure.'] }
+        ],
+        checks: ['−37.0% unrealised on the 2045 Treasury — holdings.csv, 26 Aug 2026', 'US 10-year 4.05% → 4.71% — market_context.csv UST_10Y_PCT', 'USD 1.28m annual need — planned_cash_needs.csv CN-012, Confirmed', '+156.6% on Pacific Orient Shipping — holdings.csv unrealised_pnl_pct', 'USD 22.9m daily-sellable — holdings.csv liquidity_tier'],
+        guards: ['No trade has been proposed and no order can be placed from this screen.', 'The draft does not tell the client what rates will do.', 'Medical and estate matters are flagged for referral.', 'Not client-ready until you approve it.']
+      },
+      passport: { rule: 'Duration mismatch against a confirmed retirement drawdown', meta: 'Rule MM-04 · deterministic · computed 27 Aug 2026 on the 26 Aug snapshot',
+        formula: 'client_age = 71 ; longest_maturity = 2045 ; horizon_gap = 19 years\nfixed_income_weight = 66.6%\nlargest_position = UST 2.375% 2045 = 20.8% at −37.0% unrealised\nconfirmed_annual_need = USD 1,280,000 (2026 → 2038)\ndaily_sellable = USD 22.9m → coverage = 17.9 years of drawdown',
+        inputs: [ ['Client age', '71', 'clients.csv'], ['Fixed income weight', '66.6%', 'holdings.csv × instruments.csv'], ['UST 2045 unrealised', '−37.0%', 'holdings.csv unrealised_pnl_pct'], ['US 10-year yield', '4.05% → 4.71%', 'market_context.csv UST_10Y_PCT'], ['Confirmed annual need', 'USD 1,280,000', 'planned_cash_needs.csv CN-012'], ['Daily-sellable assets', 'USD 22,900,000', 'holdings.csv liquidity_tier'] ],
+        events: [ ['2026-06-17', 'High', 'Federal Reserve holds at 3.50–3.75% under new Chair Kevin Warsh; easing timeline pushed out. Transmission: duration, rate-sensitive credit.'], ['2026-07-29', 'High', 'Fed holds again with three dissents; the 10-year reaches 4.71% and pricing shifts toward possible hikes. Transmission: duration.'] ],
+        governance: ['Mandate INC: within asset-class bands. This is a suitability question, not a mandate breach.', 'Service model is Discretionary — the bank chose this construction.', 'RM note N-016 records an explicit client instruction not to sell at a loss.'],
+        uncertainty: ['The new quarterly drawdown figure is not recorded; only that it was raised.', 'Duration is estimated from maturity and coupon, not from a full analytic.', 'Whether income exists outside the portfolio is unknown.'],
+        boundaries: ['Permitted: schedule a meeting, prepare options, refer to a fixed income specialist, run scenarios.', 'Not permitted: instruct a sale, forecast rates, or advise on medical or estate matters.'] }
+    },
+
+    'CL-0006': {
+      subline: 'Technology founder · Singapore · HNW · Advisory Balanced (PF-0008) · booking centre Singapore',
+      kpis: [ { label: 'Total AUM', value: 'USD 18.1m' }, { label: 'USD obligations', value: 'USD 8.0m', color: '#B3261E' }, { label: 'Illiquid or gated', value: '19.3%', color: '#A85D14' }, { label: 'USD/SGD YTD', value: '+4.8%' } ],
+      profileRows: [ { label: 'Risk profile', value: 'Balanced (5 / 10) — neutral suitability label' }, { label: 'Life stage', value: 'Wealth accumulation' }, { label: 'Source of wealth', value: 'Technology company equity' }, { label: 'Objectives', value: 'Fund education, grow long-term capital' }, { label: 'Residence / domicile', value: 'Singapore / Singapore' }, { label: 'Liquidity needs', value: 'Medium' }, { label: 'KYC review due', value: '30 January 2027' } ],
+      ccy: 'SGD m', snapshots: [ ['31 Dec', 24.8], ['27 Feb', 25.6], ['31 Mar', 24.9], ['30 Jun', 24.6], ['26 Aug', 24.4] ],
+      snapshotNote: 'Broadly flat in SGD. In USD terms the picture is worse: the same book buys 4.8% fewer dollars than it did in December, and every obligation is in dollars.',
+      positionsNote: 'Advisory Balanced mandate · 9 positions · SGD reporting',
+      holdings: [
+        { k: 'sgs', name: 'Singapore Government Securities 2.75% due 2036', cls: 'Fixed Income', w: 22.5, usd: 4074, pnl: -9.0, liq: 'Daily', adv: 90 },
+        { k: 'asean', name: 'ASEAN Equity Fund', cls: 'Equity', w: 14.2, usd: 2560, pnl: 19.8, liq: 'Daily', adv: 60 },
+        { k: 'reit', name: 'Singapore REIT Income Fund', cls: 'Equity', w: 13.5, usd: 2445, pnl: -11.6, liq: 'Daily', adv: 55 },
+        { k: 'areo', name: 'Asia Real Estate Opportunity Fund III', cls: 'Alternatives', w: 11.5, usd: 2085, pnl: 8.4, liq: 'Illiquid', adv: 0, flag: 'Illiquid · 0% advance rate · SGD denominated' },
+        { k: 'fd', name: 'SGD Fixed Deposit 3M', cls: 'Cash', w: 11.5, usd: 2071, pnl: 0, liq: 'Monthly', adv: 90, flag: 'SGD — the obligations are USD' },
+        { k: 'opc', name: 'Orchard Private Credit Fund II', cls: 'Alternatives', w: 7.8, usd: 1408, pnl: 5.4, liq: 'Quarterly Gate', adv: 0, flag: 'Redemption submitted May 2026 · still behind the gate' },
+        { k: 'axj', name: 'Asia ex-Japan Equity Fund', cls: 'Equity', w: 6.6, usd: 1192, pnl: 17.5, liq: 'Daily', adv: 60 },
+        { k: 'ig', name: 'Global Investment Grade Corporate Bond Fund', cls: 'Fixed Income', w: 6.5, usd: 1168, pnl: -0.8, liq: 'Daily', adv: 75 },
+        { k: 'dev', name: 'Global Developed Equity Index Fund', cls: 'Equity', w: 5.9, usd: 1071, pnl: 36.8, liq: 'Daily', adv: 65 }
+      ],
+      ladder: [ ['Daily', 69.2, '#14483F'], ['Monthly', 11.5, '#5B7F72'], ['Illiquid or gated', 19.3, '#A85D14'] ],
+      needs: [ { label: 'US university fees, two children', amount: 'USD 5.0m', meta: 'Sep 2026 → Sep 2030 · annual instalments · Confirmed' }, { label: 'Private equity capital calls (Meridian PE VII)', amount: 'USD 3.0m', meta: 'Oct 2026 → Mar 2028 · irregular · Likely · USD 3.0m uncalled' } ],
+      notes: [ { meta: 'N-009 · 12 May 2026 · Call', text: 'Client needs USD liquidity for capital calls and the first US tuition instalment. Submitted a redemption on the private credit fund. Warned her about the gate. She was surprised that a fund she thought of as conservative could restrict withdrawals. Most of her assets are Singapore dollar denominated and her obligations are in US dollars, which has become more expensive this year.' } ],
+      shocks: {
+        fx5: { title: 'USD/SGD +5%', desc: 'The Singapore dollar weakens a further 5% against the US dollar, extending this year\u2019s move.', assumption: 'Assumption: local asset prices unchanged; the effect is purely translation into the obligation currency.', map: { sgs: -4.8, asean: -4.8, reit: -4.8, areo: -4.8, fd: -4.8 } },
+        gate: { title: 'Redemption gate extends', desc: 'The private credit fund gates for a further two quarters and the real estate fund does not distribute.', assumption: 'Assumption: no forced discount sale; the position is simply unavailable.', map: {} },
+        hormuzUp: { title: 'Hormuz escalates', desc: 'Asian risk assets fall and the Singapore dollar weakens with regional risk sentiment.', assumption: 'Assumption: transmission through ASEAN equity, REITs and the currency together.', map: { asean: -9, reit: -7, axj: -8, dev: -4, sgs: 1 } },
+        rates50: { title: 'Rates +50bp', desc: 'Higher US yields pressure the SGS position and Singapore REITs.', assumption: 'Assumption: SGS duration roughly ten years.', map: { sgs: -4.4, reit: -5, ig: -3 } }
+      },
+      meeting: {
+        blocks: [
+          { title: '30-second RM summary', rule: '#14483F', lines: ['Nguyen Thi Bao Tran has USD 8m of dated obligations to 2028 and a portfolio that is largely Singapore dollar. The first tuition instalment falls due on 1 September. The private credit redemption she submitted in May is still behind a quarterly gate. Nothing here is a crisis — but the funding needs to be sequenced in dollars, now, rather than solved instalment by instalment.'] },
+          { title: 'Client explanation', rule: '#5B7F72', lines: ['Your assets are mostly in Singapore dollars and your commitments are in US dollars. The Singapore dollar has weakened about 4.8% against the dollar this year, so the same portfolio funds fewer of those commitments than it did in December.', 'Separately, about a fifth of the portfolio cannot be sold on demand — the private credit fund redeems only quarterly and the real estate fund not at all for now. Those are not bad holdings; they simply cannot be the source of a dated payment.'] },
+          { title: 'Three questions to ask', rule: '#9B7C3A', lines: ['What is the exact instalment schedule for the tuition — how much and on what dates?', 'Do you want the 2027 and 2028 instalments pre-funded in dollars now, or funded as they fall due?', 'Are you willing to reduce the remaining USD 3m private equity commitment, or is it fixed?'] },
+          { title: 'Directions worth discussing', rule: '#5B7F72', lines: ['A USD ladder: fund September from the SGD fixed deposit, and convert the next twelve months of obligations into short-dated USD instruments.', 'Treat the gated private credit position as unavailable for planning purposes until the redemption is confirmed in writing.', 'Consider whether the capital call schedule can be smoothed with the fund\u2019s administrator.'] },
+          { title: 'Refer and confirm', rule: '#B3261E', lines: ['Get the private credit redemption confirmation in writing, with the applicable gate window.', 'FX specialist: whether to hedge or pre-fund the 2027 and 2028 obligations.', 'Confirm whether the tuition is USD 1.25m a year or front-loaded — the dataset gives the total, not the schedule.'] }
+        ],
+        checks: ['USD 5.0m tuition, Confirmed — planned_cash_needs.csv CN-007', 'USD 3.0m uncalled — commitments.csv COM-003', 'USD/SGD 1.29 → 1.352 — market_context.csv', '19.3% illiquid or gated — holdings.csv liquidity_tier', 'Redemption submitted May 2026 — rm_notes N-009'],
+        guards: ['No trade has been proposed and no order can be placed from this screen.', 'No view is expressed on the direction of USD/SGD.', 'The gate outcome is stated as unknown, not assumed.', 'Not client-ready until you approve it.']
+      },
+      passport: { rule: 'Dated foreign-currency obligation not covered by same-currency liquid assets', meta: 'Rule LIQ-03 · deterministic · computed 27 Aug 2026 on the 26 Aug snapshot',
+        formula: 'obligations_usd = 5,000,000 (Confirmed) + 3,000,000 (Likely) = 8,000,000\nliquid_same_ccy = USD-denominated assets at liquidity_tier Daily = USD 2,239,000\ncoverage_same_ccy = 2,239,000 ÷ 8,000,000 = 28.0%\nilliquid_or_gated = (2,085,000 + 1,408,000) ÷ 18,100,000 = 19.3%\nfx_drift = 1.352 ÷ 1.290 − 1 = +4.8%',
+        inputs: [ ['Confirmed tuition obligation', 'USD 5,000,000', 'planned_cash_needs.csv CN-007'], ['Likely capital calls', 'USD 3,000,000', 'planned_cash_needs.csv CN-008 / commitments.csv COM-003'], ['Gated private credit holding', 'USD 1,408,000', 'holdings.csv, liquidity_tier Quarterly Gate'], ['Illiquid real estate holding', 'USD 2,085,000', 'holdings.csv, liquidity_tier Illiquid'], ['USD/SGD', '1.290 → 1.352', 'market_context.csv USDSGD'], ['Daily-sellable assets', 'USD 12,500,000', 'holdings.csv liquidity_tier'] ],
+        events: [ ['2026-06-30', 'Medium', 'Half-year close: non-traded private credit vehicles show continued redemption stress. Transmission: private credit, semi-liquid alternatives.'] ],
+        governance: ['Mandate BAL: within asset-class bands. This is a liquidity and currency question, not a mandate breach.', 'Service model is Advisory — the alternatives were client-selected.', 'RM note N-009 records that the gate risk was disclosed at the time of the redemption request.'],
+        uncertainty: ['The tuition instalment schedule is not in the dataset — only the total and the window.', 'Whether the redemption has been accepted for the next gate window is unconfirmed.', 'The real estate fund carries a lagged quarterly mark.'],
+        boundaries: ['Permitted: contact the client, prepare a liquidity ladder, refer to FX or wealth planning, run scenarios.', 'Not permitted: instruct a currency trade, forecast USD/SGD, or assume the gate outcome.'] }
+    }
+  };
+
+  ZH_DEEP = {
+    'CL-0014': {
+      subline: '地产开发商 · 香港 · UHNW · 顾问型均衡组合（PF-0016）· 记账中心香港',
+      kpiLabels: ['总资产', 'Lombard LTV', '当日可变现', '香港地产占比'],
+      profileRows: [ { label: '风险画像', value: '均衡型（5 / 10）——中性适当性标签' }, { label: '人生阶段', value: '事业高峰期' }, { label: '财富来源', value: '香港地产开发' }, { label: '客户目标', value: '在支持在建项目的同时实现资本增长' }, { label: '居住地 / 税务属地', value: '香港 / 香港' }, { label: '流动性需求', value: '高' }, { label: 'KYC 复核到期', value: '2026年9月22日' } ],
+      snapshotNote: '较 12月快照下跌 5.8%，较 2月高点下跌 15.7%，主要来自 Golden Harbour 系列与累计期权，而非提取。',
+      positionsNote: '顾问型均衡授权 · 8 笔持仓 · 港元记账',
+      holdingNames: ['直接持有物业 — Mid-Levels 公寓', 'Pacific Rim Bank 4.75% 永续债', '大中华股票基金', '亚洲高收益债券基金', 'Golden Harbour Properties 5.25% 永续债', 'Golden Harbour Properties Ltd', '累计期权，标的 Golden Harbour Properties Ltd，12个月', '港元通知存款'],
+      holdingFlags: ['超出 12% 单一持仓限额 · 无可贷价值', '超出 12% 单一持仓限额', '', '', '超出 12% 单一持仓限额 · 与另外两笔持仓同一发行人', '与永续债、累计期权为同一发行人', '穿透：每日累计，行权价 HKD 17.20，敲出 HKD 19.80，跌破行权价双倍买入', ''],
+      clsNames: { 'Alternatives': '另类', 'Fixed Income': '固定收益', 'Equity': '股票', 'Structured': '结构化', 'Cash': '现金' },
+      facility: { id: 'CF-0002 · Lombard，港元', summary: '额度 HKD 7,000万 · 已提取 HKD 5,800万 · 触发线 70.00%', triggerNote: '缓冲已从 HKD 4,440万 降至 HKD 2,557万。可贷价值再跌 0.85% 即触及触发线。' },
+      ladderLabels: ['当日', '每周', '不可变现'],
+      needs: [ { label: 'Mid-Levels 重建项目股权出资', amount: 'HKD 6,000万', meta: '2026年11月 → 2027年6月 · 一次性 · 已确认' } ],
+      notes: [ { meta: 'N-019 · 2026年8月11日 · 会面', text: '重建项目需在 2027 年中前投入 HKD 6,000万 股权。客户预期部分由组合出资。复核可变现资产后，客户发现可用流动资金比预期少。' }, { meta: 'N-018 · 2026年3月5日 · 电话', text: '累计期权结算对客户不利。客户又从授信中提取 HKD 400万 以应付义务，并仍预计香港地产今年会回升。已向客户说明永续债、股票、累计期权和其地产开发业务存在相同的地产敞口。' } ],
+      shocks: {
+        prop20: { title: '香港地产 −20%', desc: '香港住宅与开发商估值下跌 20%，同一发行人的信用利差同步走阔。', assumption: '假设：累计期权按跌破行权价的双倍规模结算。质押率保持不变；实务中信贷团队可能下调，届时结果会更差。' },
+        rates50: { title: '利率 +50bp', desc: '美国 10 年期收益率从 4.71% 升至 5.21%，亚洲信用利差随之走阔。', assumption: '假设：平行移动，除久期影响外无发行人特定重定价。' },
+        hormuzUp: { title: '霍尔木兹局势升级', desc: '进一步中断使能源风险溢价再度走阔，并压制亚洲风险资产。', assumption: '假设：仅通过亚洲股票与高收益债传导；客户无直接能源敞口。' },
+        hormuzDown: { title: '霍尔木兹恢复通行', desc: '航运恢复正常，能源溢价回吐，亚洲风险资产反弹。', assumption: '假设：仅为部分修复，无法回到 2月高点。' }
+      },
+      meeting: {
+        blocks: [
+          { title: '30 秒 RM 摘要', rule: '#14483F', lines: ['Lau Chi Ming 距离 HKD 5,800万 Lombard 授信的保证金追缴只剩 0.59 个百分点。重建项目自 11 月起需要已确认的 HKD 6,000万 股权出资，而组合中 49% 的持仓与其地产开发业务相关。整本组合只有 USD 11.4m 可在一天内变现。会谈重点是信贷缓冲和项目资金安排，而不是市场判断。'] },
+          { title: '给客户的解释', rule: '#5B7F72', lines: ['您的授信以组合作抵押。自 12 月以来，银行可据以放贷的价值从 HKD 9,640万 降至 HKD 8,357万，而同期提取金额升至 HKD 5,800万，贷款价值比因此达到 69.41%，触发线是 70%。', '另一件事是，Mid-Levels 项目自 11 月起需要 HKD 6,000万 股权。组合中约 HKD 8,900万 可在一天内卖出。物业、累计期权和两笔 Golden Harbour 持仓无法快速变现，而它们的价值又与这个项目所处的同一个市场同向波动。'] },
+          { title: '三个要问的问题', rule: '#9B7C3A', lines: ['HKD 6,000万 能否分批，合同上每一笔的最晚日期是什么时候？', '组合之外有没有资金来源——业务现金流，或者项目层面的融资？', '如果银行下调对 Golden Harbour 的可贷比例，您希望如何应对：还款，还是追加其他抵押品？'] },
+          { title: '值得讨论的方向', rule: '#5B7F72', lines: ['现在做一次部分还款，资金来自港元通知存款和部分大中华基金，在触及触发线之前恢复缓冲。', '把项目资金改为项目层面的定期贷款，而不是继续在 Lombard 上加提。', '减少三笔 Golden Harbour 敞口中的一笔——客户保留他的判断，但不必同时持有四次。'] },
+          { title: '需要转介与确认', rule: '#B3261E', lines: ['信贷：确认 Golden Harbour 相关标的当前的质押率，以及是否已排期复核。', '累计期权在 12 个月期限内的剩余结算安排——数据集中没有，需要条款书。', '客户是否就三项单一持仓超限留有豁免记录。'] }
+        ],
+        checks: ['LTV 69.41% —— credit_facilities.csv CF-0002，2026年8月26日', '可贷价值 HKD 83,565,930 —— 由持仓 × 质押率重算', 'HKD 6,000万 需求 —— planned_cash_needs.csv CN-013，已确认', '当日可变现 USD 11.4m —— holdings.csv，liquidity_tier = Daily', '49.0% 地产集群 —— 四个标的，已做穿透'],
+        guards: ['本页未提出任何交易建议，也无法从本页下达任何指令。', '任何情景都不附带概率判断。', '税务与法律事项仅作转介标记，不在此作答。', '未经你批准，草稿不可对客使用。']
+      },
+      passport: { rule: '抵押品缓冲预警 —— Lombard LTV 距保证金触发线不足 1 个百分点', meta: '规则 LTV-02 · 确定性计算 · 2026年8月27日基于 8月26日快照',
+        inputLabels: ['已提取金额', '抵押品市值', '折扣后可贷价值', '保证金触发线', '已确认未来需求', '当日可变现资产'],
+        events: [['2026-06-19', '高', '美国 10 年期国债收益率升至约 4.46%，接近一年多以来的最高水平。传导：长久期固定收益。'], ['2026-07-29', '高', '美联储维持 3.50–3.75%，三票反对；10 年期升至 4.71%。传导：久期、成长股估值。']],
+        governance: ['授权 BAL：股票 23.4%，低于 30% 下限；三笔持仓超出 12% 单一持仓限额。', '服务模式为顾问型——持仓由客户主动指示，偏离已记录，非全权管理失误。', 'RM 笔记 N-018 记录了客户已了解这些持仓与其地产业务存在相同敞口。', '未在档案中找到针对单一持仓超限的豁免。'],
+        uncertainty: ['Mid-Levels 公寓按最近一次估值入账；直接持有物业的估值存在滞后。', '累计期权结算安排不在数据集中，需要条款书。', '质押率为当前公布值；信贷团队可能在无市场波动的情况下调整。'],
+        boundaries: ['允许：安排信贷复核、联系客户、转介信贷或风控、运行情景。', '禁止：任何买卖指令、对质押率的任何承诺、任何税务结论。'] }
+    },
+    'CL-0012': {
+      subline: '已退休 · 香港 · UHNW · 退休收入授权（PF-0014，全权委托）· 记账中心香港',
+      kpiLabels: ['总资产', '固定收益占比', '最长到期', '年度提取'],
+      profileRows: [ { label: '风险画像', value: '收益型（3 / 10）——中性适当性标签' }, { label: '人生阶段', value: '已退休' }, { label: '财富来源', value: '出售制造业企业' }, { label: '客户目标', value: '稳定收入、保本' }, { label: '居住地 / 税务属地', value: '香港 / 香港' }, { label: '流动性需求', value: '高' }, { label: 'KYC 复核到期', value: '2026年10月4日' } ],
+      snapshotNote: '自 12 月以来下跌 7.0%。跌幅主要来自久期而非提取：仅 2045 年美债一笔就占 20.8%，未实现 −37.0%。',
+      positionsNote: '全权委托收益授权 · 12 笔持仓 · 美元记账',
+      holdingNames: ['美国国债 2.375% 2045年到期', '全球投资级公司债基金', '亚洲投资级信用基金', 'Pacific Rim Bank 4.75% 永续债', '全球上市基础设施基金', '全球发达市场股票指数基金', 'Pacific Orient Shipping Ltd', 'Golden Harbour Properties 5.25% 永续债', '新加坡 REIT 收益基金', '全球基础设施债务基金'],
+      holdingFlags: ['2045 年到期 —— 客户今年 71 岁', '', '', '永续债 —— 没有可以持有至到期的日期', '', '', '组合中最大的浮盈，可用于覆盖近期提取', '永续债，香港地产发行人', '', '季度 gate · 质押率 0%'],
+      clsNames: { 'Fixed Income': '固定收益', 'Equity': '股票', 'Alternatives': '另类', 'Cash': '现金' },
+      ladderLabels: ['当日', '每周', '受 gate 限制'],
+      needs: [ { label: '生活与医疗支出', amount: 'USD 128万', meta: '2026 → 2038 · 每年 · 已确认 · 7月已上调提取' } ],
+      notes: [ { meta: 'N-016 · 2026年7月16日 · 电话', text: '客户上调了季度提取以覆盖医疗费用。他问为什么在被告知债券是安全部分的一年里，他的收益组合反而亏了钱。已解释久期。他说不想亏着卖任何东西，宁愿等债券涨回来。注意他 71 岁，而最长的债券要到 2045 年才到期。' } ],
+      shocks: {
+        rates50: { title: '利率 +50bp', desc: '美国 10 年期从 4.71% 升至 5.21%，延续已经主导这个组合的走势。', assumption: '假设：平行移动；久期由到期日与票息估算，非完整分析模型。' },
+        rates_down: { title: '利率 −50bp', desc: '客户实际上正在等待的宽松。', assumption: '假设：久期对称响应。即便如此，2045 年美债仍远低于成本。' },
+        hormuzUp: { title: '霍尔木兹局势升级', desc: '新一轮能源冲击推高通胀预期，长端收益率随之上行。', assumption: '假设：航运持仓受益，长债不受益。' },
+        prop20: { title: '香港地产 −20%', desc: '检验收益授权中持有的 Golden Harbour 永续债。', assumption: '假设：传染限于该香港地产发行人与亚洲信用。' }
+      },
+      meeting: {
+        blocks: [
+          { title: '30 秒 RM 摘要', rule: '#14483F', lines: ['Cheung Kwok Wing 71 岁，最近因医疗支出上调了提取，并明确表示不愿亏损卖出。他的组合 66.6% 是固定收益，最大一笔持仓 2045 年到期，未实现亏损 −37%。现金流目前有 USD 22.9m 可在一天内变现；会谈应先围绕收入安排展开，而不是先讨论价格。'] },
+          { title: '给客户的解释', rule: '#5B7F72', lines: ['当利率上升时，您已经持有的债券价格会下跌，债券期限越长，跌得越多。2045 年美债跌了 37%，原因就在这里，不是因为有人怀疑它会不会还本付息。', '问题不在于它会不会涨回来——持有到 2045 年它会。问题在于，您是否希望自己的收入取决于一只在您九十岁时才到期的债券。'] },
+          { title: '三个要问的问题', rule: '#9B7C3A', lines: ['未来两年您实际需要提取多少，包括医疗支出在内？', '组合之外有没有收入——物业、退休金，或者家庭支持？', '如果我们能在不亏损卖出这只美债的前提下提高您的收入，您有兴趣吗？'] },
+          { title: '值得讨论的方向', rule: '#5B7F72', lines: ['分层收入结构：未来两年的开支由最短期的持仓支付，让长久期资产不必在压力下卖出。', 'Pacific Orient Shipping 已上涨 156.6%。减持一笔浮盈不等于亏损卖出，而且它能覆盖一年多的提取。', '两笔永续债没有可以等待的到期日。如果计划是"等它涨回来"，这两笔恰恰是这个计划不适用的地方。'] },
+          { title: '需要转介与确认', rule: '#B3261E', lines: ['固定收益专家：一条不一次性兑现全部亏损的久期缩短路径。', '财富规划：医疗支出的走势是否应改变提取政策。', '确认当前季度提取金额——笔记只写了上调，没有写新的数字。'] }
+        ],
+        checks: ['2045 年美债未实现 −37.0% —— holdings.csv，2026年8月26日', '美国 10 年期 4.05% → 4.71% —— market_context.csv UST_10Y_PCT', '每年 USD 128万 需求 —— planned_cash_needs.csv CN-012，已确认', 'Pacific Orient Shipping +156.6% —— holdings.csv unrealised_pnl_pct', '当日可变现 USD 22.9m —— holdings.csv liquidity_tier'],
+        guards: ['本页未提出任何交易建议，也无法从本页下达任何指令。', '草稿不告诉客户利率将会如何走。', '医疗与遗产事项仅作转介标记。', '未经你批准不可对客使用。']
+      },
+      passport: { rule: '久期与已确认退休提取需求之间的错配', meta: '规则 MM-04 · 确定性计算 · 2026年8月27日基于 8月26日快照',
+        inputLabels: ['客户年龄', '固定收益占比', '2045 年美债未实现', '美国 10 年期收益率', '已确认年度需求', '当日可变现资产'],
+        events: [['2026-06-17', '高', '美联储在新任主席 Kevin Warsh 治下维持 3.50–3.75%，宽松时点后延。传导：久期、利率敏感信用。'], ['2026-07-29', '高', '美联储再次按兵不动，三票反对；10 年期升至 4.71%，市场定价从降息转向可能加息。传导：久期。']],
+        governance: ['授权 INC：各资产类别均在区间内。这是适当性问题，不是授权违规。', '服务模式为全权委托——这个构建是银行选择的。', 'RM 笔记 N-016 记录了客户明确指示不要亏损卖出。'],
+        uncertainty: ['新的季度提取金额未被记录，只记录了"已上调"。', '久期由到期日与票息估算，非完整分析模型。', '组合之外是否存在收入未知。'],
+        boundaries: ['允许：安排会谈、准备方案、转介固定收益专家、运行情景。', '禁止：下达卖出指令、预测利率、就医疗或遗产事项提供意见。'] }
+    },
+    'CL-0006': {
+      subline: '科技创业者 · 新加坡 · HNW · 顾问型均衡组合（PF-0008）· 记账中心新加坡',
+      kpiLabels: ['总资产', '美元义务', '不可变现或受限', '美元兑新元 年内'],
+      profileRows: [ { label: '风险画像', value: '均衡型（5 / 10）——中性适当性标签' }, { label: '人生阶段', value: '财富积累期' }, { label: '财富来源', value: '科技公司股权' }, { label: '客户目标', value: '支付教育支出，实现长期资本增长' }, { label: '居住地 / 税务属地', value: '新加坡 / 新加坡' }, { label: '流动性需求', value: '中' }, { label: 'KYC 复核到期', value: '2027年1月30日' } ],
+      snapshotNote: '以新元计基本持平，但以美元计比 12 月少覆盖约 4.8% 的支出；组合的主要义务均以美元计价。',
+      positionsNote: '顾问型均衡授权 · 9 笔持仓 · 新元记账',
+      holdingNames: ['新加坡政府债券 2.75% 2036年到期', '东盟股票基金', '新加坡 REIT 收益基金', 'Asia Real Estate Opportunity Fund III', '新元定期存款 3个月', 'Orchard Private Credit Fund II', '亚洲（除日本）股票基金', '全球投资级公司债基金', '全球发达市场股票指数基金'],
+      holdingFlags: ['', '', '', '不可变现 · 质押率 0% · 以新元计价', '新元 —— 而义务是美元', '2026年5月已提交赎回 · 仍卡在 gate 内', '', '', ''],
+      clsNames: { 'Fixed Income': '固定收益', 'Equity': '股票', 'Alternatives': '另类', 'Cash': '现金' },
+      ladderLabels: ['当日', '每月', '不可变现或受限'],
+      needs: [ { label: '两名子女赴美大学费用', amount: 'USD 500万', meta: '2026年9月 → 2030年9月 · 按年分期 · 已确认' }, { label: '私募股权资本调用（Meridian PE VII）', amount: 'USD 300万', meta: '2026年10月 → 2028年3月 · 不规则 · 可能 · 未调用 USD 300万' } ],
+      notes: [ { meta: 'N-009 · 2026年5月12日 · 电话', text: '客户需要美元流动性以支付资本调用和第一笔美国学费。已就私募信贷基金提交赎回。已提醒她 gate 的存在。她对一只她认为保守的基金竟能限制赎回感到意外。她的资产大多以新元计价，义务却是美元，而美元今年变得更贵了。' } ],
+      shocks: {
+        fx5: { title: '美元兑新元 +5%', desc: '新元对美元再贬值 5%，延续年内已发生的走势。', assumption: '假设：本地资产价格不变，影响纯粹来自换算成义务货币。' },
+        gate: { title: '赎回 gate 延长', desc: '私募信贷基金再 gate 两个季度，地产基金不分配。', assumption: '假设：不发生折价强制出售；该头寸只是无法动用。' },
+        hormuzUp: { title: '霍尔木兹局势升级', desc: '亚洲风险资产下跌，新元随区域风险情绪走弱。', assumption: '假设：通过东盟股票、REITs 与汇率共同传导。' },
+        rates50: { title: '利率 +50bp', desc: '美债收益率上行压制新加坡政府债与新加坡 REITs。', assumption: '假设：新加坡政府债久期约十年。' }
+      },
+      meeting: {
+        blocks: [
+          { title: '30 秒 RM 摘要', rule: '#14483F', lines: ['Nguyen Thi Bao Tran 至 2028 年有 USD 800万 的确定支出，组合则以新元资产为主。第一笔学费 9 月 1 日到期，5 月提交的私募信贷赎回仍受季度 gate 限制。目前尚无立即危机，但需要现在就按美元安排资金，而不是临近付款日再逐笔处理。'] },
+          { title: '给客户的解释', rule: '#5B7F72', lines: ['您的资产大部分是新元，承诺则以美元计价。新元今年对美元贬值约 4.8%，因此组合对美元支出的覆盖能力比 12 月更弱。', '另外，组合中约五分之一无法随时卖出——私募信贷每季度才开放一次赎回，地产基金目前完全不能赎回。这些资产不能作为有确定日期付款的主要资金来源。'] },
+          { title: '三个要问的问题', rule: '#9B7C3A', lines: ['学费的确切分期是怎样的——每次多少，什么日期？', '2027 和 2028 年的分期，您希望现在就以美元备好，还是到期再筹？', '剩下的 USD 300万 私募股权承诺，您愿意减少吗，还是已经固定？'] },
+          { title: '值得讨论的方向', rule: '#5B7F72', lines: ['搭建美元阶梯：9 月这笔用新元定存支付，并把未来十二个月的义务换成短期美元工具。', '在规划时把受 gate 限制的私募信贷视为不可用，直到书面赎回确认到手。', '与基金管理人沟通资本调用节奏能否平滑。'] },
+          { title: '需要转介与确认', rule: '#B3261E', lines: ['取得私募信贷的书面赎回确认，含适用的 gate 窗口。', '外汇专家：2027 与 2028 年的义务应对冲还是提前备付。', '确认学费是每年 USD 125万 还是前重后轻——数据集只给了总额，没有给分期表。'] }
+        ],
+        checks: ['USD 500万 学费，已确认 —— planned_cash_needs.csv CN-007', 'USD 300万 未调用 —— commitments.csv COM-003', '美元兑新元 1.29 → 1.352 —— market_context.csv', '19.3% 不可变现或受限 —— holdings.csv liquidity_tier', '2026年5月提交赎回 —— rm_notes N-009'],
+        guards: ['本页未提出任何交易建议，也无法从本页下达任何指令。', '未对美元兑新元的方向表达任何看法。', 'gate 的结果被标注为未知，而不是被假定。', '未经你批准不可对客使用。']
+      },
+      passport: { rule: '有确定日期的外币义务未被同币种流动资产覆盖', meta: '规则 LIQ-03 · 确定性计算 · 2026年8月27日基于 8月26日快照',
+        inputLabels: ['已确认学费义务', '可能的资本调用', '受 gate 限制的私募信贷持仓', '不可变现的地产持仓', '美元兑新元', '当日可变现资产'],
+        events: [['2026-06-30', '中', '半年度收盘：非交易型私募信贷工具持续出现赎回压力。传导：私募信贷、半流动性另类。']],
+        governance: ['授权 BAL：各资产类别均在区间内。这是流动性与货币问题，不是授权违规。', '服务模式为顾问型——另类资产由客户自行选择。', 'RM 笔记 N-009 记录了赎回申请时已披露 gate 风险。'],
+        uncertainty: ['学费分期表不在数据集中，只有总额与窗口。', '赎回是否已被接受进入下一个 gate 窗口尚未确认。', '地产基金采用滞后的季度估值。'],
+        boundaries: ['允许：联系客户、准备流动性阶梯、转介外汇或财富规划、运行情景。', '禁止：下达外汇交易指令、预测美元兑新元、假定 gate 的结果。'] }
+    }
+  };
+
+  deep(id) {
+    const base = this.DEEP[id];
+    if (!base) return null;
+    if (this.state.lang !== 'zh') return base;
+    const z = this.ZH_DEEP[id] || {};
+    const m = Object.assign({}, base);
+    if (z.subline) m.subline = z.subline;
+    if (z.kpiLabels) m.kpis = base.kpis.map((k, i) => ({ label: z.kpiLabels[i] || k.label, value: k.value, color: k.color }));
+    if (z.profileRows) m.profileRows = z.profileRows;
+    if (z.snapshotNote) m.snapshotNote = z.snapshotNote;
+    if (z.positionsNote) m.positionsNote = z.positionsNote;
+    if (z.holdingNames) m.holdings = base.holdings.map((h, i) => Object.assign({}, h, { name: z.holdingNames[i] || h.name, flag: z.holdingFlags ? (z.holdingFlags[i] || '') : h.flag, cls: (z.clsNames && z.clsNames[h.cls]) || h.cls }));
+    if (base.facility && z.facility) m.facility = Object.assign({}, base.facility, z.facility);
+    if (z.ladderLabels) m.ladder = base.ladder.map((l, i) => [z.ladderLabels[i] || l[0], l[1], l[2]]);
+    if (z.needs) m.needs = z.needs;
+    if (z.notes) m.notes = z.notes;
+    if (z.shocks) { m.shocks = {}; Object.keys(base.shocks).forEach(k => { m.shocks[k] = Object.assign({}, base.shocks[k], z.shocks[k] || {}); }); }
+    if (z.meeting) m.meeting = z.meeting;
+    if (z.passport) m.passport = Object.assign({}, base.passport, { rule: z.passport.rule, meta: z.passport.meta,
+      inputs: base.passport.inputs.map((it, i) => [z.passport.inputLabels[i] || it[0], it[1], it[2]]),
+      events: z.passport.events, governance: z.passport.governance, uncertainty: z.passport.uncertainty, boundaries: z.passport.boundaries });
+    return m;
+  }
+
+  get statusMeta() {
+    return {
+      contact: { label: this.t('stContact'), color: '#14483F', bg: '#E8F0ED' },
+      meeting: { label: this.t('stMeeting'), color: '#14483F', bg: '#E8F0ED' },
+      refer: { label: this.t('stRefer'), color: '#4C6579', bg: '#EFF3F6' },
+      monitor: { label: this.t('stMonitor'), color: '#7E6A10', bg: '#FAF6E1' },
+      defer: { label: this.t('stDefer'), color: '#8A8C90', bg: '#F2F0EA' }
+    };
+  }
+
+  eventData() {
+    const zh = this.state.lang === 'zh';
+    return [
+      { id: 'naval', date: '2026-08-05', type: zh ? '地缘政治' : 'Geopolitics', severity: zh ? '高' : 'High', title: zh ? '中东航运风险升级' : 'Middle East shipping risk rises', desc: zh ? '美国因伊朗再次袭击商船而重新实施海上封锁；能源风险溢价再次扩大。' : 'The US reimposes a naval blockade after renewed attacks on commercial vessels; the energy risk premium widens again.', transmission: zh ? '能源 · 航运 · 保险 · 海湾敞口' : 'Energy · shipping · insurance · Gulf exposure', window: zh ? '05–20 8月' : '05–20 Aug', next: zh ? '先核对能源、航运和保险敞口，再联系受影响客户确认资金与业务安排。' : 'Check energy, shipping and insurance exposure, then contact affected clients to confirm funding and operating plans.', clients: ['CL-0012','CL-0006','CL-0002'], path: zh ? ['事件事实', '能源与航运', '客户业务与持仓', 'RM 会谈'] : ['Event fact', 'Energy & shipping', 'Client business & holdings', 'RM conversation'] },
+      { id: 'rates', date: '2026-07-29', type: zh ? '政策' : 'Policy', severity: zh ? '高' : 'High', title: zh ? '美联储维持利率，久期压力延续' : 'Fed holds; duration pressure persists', desc: zh ? '美联储维持 3.50–3.75%，10 年期收益率升至 4.71%。' : 'The Fed holds at 3.50–3.75%; the 10-year yield reaches 4.71%.', transmission: zh ? '久期 · 成长股估值 · 信用' : 'Duration · growth valuations · credit', window: zh ? '29 7月–12 8月' : '29 Jul–12 Aug', next: zh ? '优先查看长久期债券和成长股敞口，确认客户对亏损实现和现金流的要求。' : 'Review long-duration bonds and growth exposure first, then confirm each client’s loss-realisation and cash-flow constraints.', clients: ['CL-0012','CL-0011'], path: zh ? ['政策事实', '久期与估值', '组合持仓', '客户确认'] : ['Policy fact', 'Duration & valuation', 'Portfolio holdings', 'Client confirmation'] },
+      { id: 'gate', date: '2026-06-30', type: zh ? '流动性' : 'Liquidity', severity: zh ? '中' : 'Medium', title: zh ? '私募信贷赎回压力延续' : 'Private credit redemption pressure persists', desc: zh ? '非交易型私募信贷工具持续出现赎回压力，流动性窗口需重新确认。' : 'Non-traded private credit vehicles show continued redemption stress; liquidity windows need reconfirmation.', transmission: zh ? '私募信贷 · 另类资产 · 现金需求' : 'Private credit · alternatives · cash needs', window: zh ? '30 6月–30 9月' : '30 Jun–30 Sep', next: zh ? '取得书面赎回窗口，重新排定美元资金需求，并标记无法按期变现的资产。' : 'Obtain written redemption windows, reschedule USD cash needs, and flag assets that cannot fund dated payments.', clients: ['CL-0006','CL-0011'], path: zh ? ['事件事实', '赎回限制', '资金需求', '流动性阶梯'] : ['Event fact', 'Redemption gate', 'Cash needs', 'Liquidity ladder'] }
+    ];
+  }
+
+  setStatus(id, k) { this.setState(s => ({ statuses: Object.assign({}, s.statuses, { [id]: k }) })); }
+
+  actionSet(id) {
+    const keys = ['contact', 'meeting', 'refer', 'monitor', 'defer'];
+    const labels = { contact: this.t('acContact'), meeting: this.t('acMeeting'), refer: this.t('acRefer'), monitor: this.t('acMonitor'), defer: this.t('acDefer') };
+    const cur = this.state.statuses[id];
+    return keys.map(k => {
+      const on = cur === k;
+      return { label: labels[k], border: on ? '#14483F' : '#D6D2C8', bg: on ? '#14483F' : '#FFFFFF', color: on ? '#FFFFFF' : '#25272A', onClick: () => this.setStatus(id, k) };
+    });
+  }
+
+  fmt(n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+
+  buildScenario(cid, deep) {
+    const keys = Object.keys(deep.shocks);
+    let key = this.state.scenario;
+    if (!keys.includes(key)) key = keys[0];
+    const sc = deep.shocks[key];
+    const map = sc.map || {};
+    const base = deep.holdings.reduce((a, h) => a + h.usd, 0);
+    const shocked = deep.holdings.map(h => ({ h, pct: map[h.k] || 0, nv: h.usd * (1 + (map[h.k] || 0) / 100) }));
+    const after = shocked.reduce((a, x) => a + x.nv, 0);
+    const chg = (after / base - 1) * 100;
+    const metrics = [];
+    metrics.push({ label: this.t('mPortValue'), value: 'USD ' + this.fmt(after / 1000, 1) + 'm', sub: (chg >= 0 ? '+' : '') + chg.toFixed(1) + '% ' + this.t('sVs'), color: chg < -0.05 ? '#B3261E' : (chg > 0.05 ? '#14483F' : '#17181A') });
+    if (deep.facility) {
+      const lvBase = deep.holdings.reduce((a, h) => a + h.usd * h.adv / 100, 0);
+      const lvAfter = shocked.reduce((a, x) => a + x.nv * x.h.adv / 100, 0);
+      const drawn = lvBase * 0.6941;
+      const ltv = drawn / lvAfter * 100;
+      metrics.push({ label: this.t('mLtv'), value: ltv.toFixed(2) + '%', sub: ltv >= deep.facility.trigger ? this.t('sBreach') : (deep.facility.trigger - ltv).toFixed(2) + 'pp ' + this.t('sHeadroom'), color: ltv >= deep.facility.trigger ? '#B3261E' : (ltv > 69 ? '#A85D14' : '#14483F') });
+      const hrPct = (lvAfter / lvBase - 1) * 100;
+      metrics.push({ label: this.t('mLendVal'), value: 'HKD ' + this.fmt(lvAfter * 7.81 / 1000, 1) + 'm', sub: hrPct.toFixed(1) + '% ' + this.t('sVs'), color: hrPct < 0 ? '#B3261E' : '#14483F' });
+      const daily = shocked.filter(x => x.h.liq === 'Daily').reduce((a, x) => a + x.nv, 0);
+      metrics.push({ label: this.t('mNeed60'), value: (daily * 7.81 / 60000 * 100).toFixed(0) + '%', sub: this.t('sCovered'), color: '#A85D14' });
+    } else {
+      const daily = shocked.filter(x => x.h.liq === 'Daily').reduce((a, x) => a + x.nv, 0);
+      metrics.push({ label: this.t('mDaily'), value: 'USD ' + this.fmt(daily / 1000, 1) + 'm', sub: this.t('sTierDaily'), color: '#14483F' });
+      const locked = shocked.filter(x => x.h.liq === 'Illiquid' || x.h.liq === 'Quarterly Gate').reduce((a, x) => a + x.nv, 0);
+      metrics.push({ label: this.t('mLocked'), value: (locked / after * 100).toFixed(1) + '%', sub: this.t('sUnavail'), color: locked / after > 0.15 ? '#A85D14' : '#17181A' });
+      const need = cid === 'CL-0006' ? 8000 : 1280;
+      metrics.push({ label: cid === 'CL-0006' ? this.t('mNeed8') : this.t('mDrawdown'), value: (daily / need * 100).toFixed(0) + '%', sub: cid === 'CL-0006' ? this.t('sCovered') : this.t('sYears') + ': ' + (daily / need).toFixed(0), color: '#14483F' });
+    }
+    const moves = shocked.filter(x => x.pct !== 0).sort((a, b) => Math.abs(b.nv - b.h.usd) - Math.abs(a.nv - a.h.usd)).map(x => ({
+      name: x.h.name, pct: (x.pct > 0 ? '+' : '') + x.pct.toFixed(1) + '%',
+      delta: (x.nv - x.h.usd >= 0 ? '+' : '−') + 'USD ' + this.fmt(Math.abs(x.nv - x.h.usd) / 1000, 2) + 'm',
+      color: x.pct < 0 ? '#B3261E' : '#14483F'
+    }));
+    const impl = { prop20: [], rates50: [], hormuzUp: [], hormuzDown: [], rates_down: [], fx5: [], gate: [] };
+    impl.prop20 = cid === 'CL-0014'
+      ? [['#B3261E', 'The margin trigger is breached. A cure requires either a paydown or additional collateral, and the collateral that would be posted is falling at the same time.'], ['#B3261E', 'The HKD 60m project contribution and the collateral shortfall arrive in the same window and compete for the same assets.'], ['#A85D14', 'The equity band breach widens as the property complex falls faster than the rest of the book.']]
+      : [['#A85D14', 'The Golden Harbour perpetual is the transmission point; at 5.1% of the book the income effect is modest.'], ['#17181A', 'The confirmed USD 1.28m drawdown remains fully covered.']];
+    impl.rates50 = cid === 'CL-0012'
+      ? [['#B3261E', 'The 2045 Treasury falls a further 8.2%, deepening an unrealised loss the client has said he will not realise.'], ['#A85D14', 'Both perpetuals fall with no maturity date to hold to — "wait for it to come back" has no end date for those two.'], ['#14483F', 'Cash flow is unaffected: the confirmed drawdown is still covered many times over by daily-sellable assets.']]
+      : [['#A85D14', 'Credit-sensitive holdings fall together; the lending value falls with them.'], ['#17181A', 'The effect is smaller than the property scenario but works in the same direction.']];
+    impl.hormuzUp = [['#B3261E', 'Asian risk assets carry the transmission; the client holds no direct energy exposure, so the effect is indirect.'], ['#A85D14', 'Positions that are already the largest losses fall furthest — the concentration compounds the shock.']];
+    impl.hormuzDown = [['#14483F', 'A partial recovery, not a return to the February peak. The structural concentration is unchanged.'], ['#17181A', 'Nothing in this scenario resolves the funding question.']];
+    impl.rates_down = [['#14483F', 'The 2045 Treasury recovers 8.6% — still far below cost. Waiting is a very long trade at 71.'], ['#17181A', 'This is the scenario the client is implicitly relying on. It is worth showing him what it does and does not fix.']];
+    impl.fx5 = [['#B3261E', 'The portfolio is unchanged in Singapore dollars and 4.8% smaller in the currency the obligations are actually in.'], ['#A85D14', 'The USD 8.0m of obligations does not move; the assets funding them do.'], ['#14483F', 'Pre-funding the next twelve months removes this exposure for the near-dated instalments.']];
+    impl.gate = [['#B3261E', 'USD 1.4m of private credit and USD 2.1m of real estate stay unavailable — 19.3% of the book cannot fund a dated payment.'], ['#A85D14', 'The September instalment must come from the SGD fixed deposit or from daily-liquid holdings.'], ['#14483F', 'No price shock is applied here. The risk is availability, not valuation.']];
+    const zhImpl = {
+      prop20: cid === 'CL-0014'
+        ? [['#B3261E', '已击穿保证金触发线。补救只能是还款或追加抵押品，而此时可追加抵押品的价值也在下跌。'], ['#B3261E', 'HKD 6,000万 项目出资与抵押品缺口落在同一时间窗口，争夺同一批资产。'], ['#A85D14', '地产组合跌幅快于整本组合，股票授权区间的偏离进一步扩大。']]
+        : [['#A85D14', 'Golden Harbour 永续债是主要传导点；仅占组合 5.1%，对收入的影响有限。'], ['#17181A', '已确认的 USD 128万 年度提取仍有充足覆盖。']],
+      rates50: cid === 'CL-0012'
+        ? [['#B3261E', '2045 年美债进一步下跌 8.2%，加深客户已明确表示不愿实现的未实现亏损。'], ['#A85D14', '两笔永续债没有可以持有至到期的日期；“等它回来”对它们没有终点。'], ['#14483F', '现金流不受影响：已确认的提取仍被当日可变现资产多倍覆盖。']]
+        : [['#A85D14', '信用敏感型持仓同步下跌，可贷价值也随之下行。'], ['#17181A', '影响小于地产情景，但传导方向相同。']],
+      hormuzUp: [['#B3261E', '传导主要来自亚洲风险资产；客户没有直接能源敞口，因此影响是间接的。'], ['#A85D14', '原本亏损最大的持仓跌幅更大，集中度放大了冲击。']],
+      hormuzDown: [['#14483F', '只是部分修复，不能回到 2 月高点；结构性集中度不变。'], ['#17181A', '该情景无法解决资金安排问题。']],
+      rates_down: [['#14483F', '2045 年美债回升 8.6%，但仍远低于成本；对 71 岁客户而言，等待是一笔很长的交易。'], ['#17181A', '这正是客户隐含依赖的情景。值得向他展示它能解决什么、不能解决什么。']],
+      fx5: [['#B3261E', '以新元计的组合不变，但以实际义务货币计缩小 4.8%。'], ['#A85D14', 'USD 800万 的义务不会变化；变化的是用于支付它们的资产价值。'], ['#14483F', '提前备付未来十二个月，可消除近期分期的这项敞口。']],
+      gate: [['#B3261E', 'USD 140万 私募信贷及 USD 210万 地产持仓仍无法动用——组合的 19.3% 无法支付有确定日期的义务。'], ['#A85D14', '9 月分期必须来自新元定存或当日可变现持仓。'], ['#14483F', '这里没有施加价格冲击；风险在于可用性，而非估值。']]
+    };
+    const implications = this.state.lang === 'zh' ? zhImpl : impl;
+    return { title: sc.title, desc: sc.desc, assumption: sc.assumption, metrics, moves, implications: (implications[key] || []).map(x => ({ color: x[0], text: x[1] })), key, keys };
+  }
+
+  passportFor(id) {
+    const deep = this.deep(id);
+    if (deep && deep.passport) {
+      const p = deep.passport;
+      return { rule: p.rule, meta: p.meta, formula: p.formula,
+        inputs: p.inputs.map(i => ({ label: i[0], value: i[1], source: i[2] })),
+        events: p.events.map(e => ({ date: e[0], severity: e[1], text: e[2] })),
+        governance: p.governance.map(t => ({ text: t })), uncertainty: p.uncertainty.map(t => ({ text: t })), boundaries: p.boundaries.map(t => ({ text: t })) };
+    }
+    const q = this.q(id);
+    return { rule: q.sig, meta: this.t('genMeta'), formula: this.t('genFormula'),
+      inputs: q.src.map(s => ({ label: this.t('genSrc'), value: '—', source: s })),
+      events: [{ date: '2026-08-26', severity: this.t('snapshotLabel'), text: this.t('genEvent') }],
+      governance: [{ text: this.t('genGov1') }, { text: this.t('genGov2') }],
+      uncertainty: [{ text: this.t('genUnc') }], boundaries: [{ text: this.t('genB1') }, { text: this.t('genB2') }] };
+  }
+
+  renderVals() {
+    const st = this.state;
+    const LV = this.LV;
+    const counts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    this.Q.forEach(q => counts[q.lv]++);
+
+    const filters = ['Top3', 'All'].map(f => {
+      const on = st.filter === f;
+      const label = f === 'Top3' ? this.t('top3') : (f === 'All' ? this.t('allCompact') : f + ' · ' + counts[+f.slice(1)]);
+      return { label, border: on ? '#101614' : '#DDD9D1', bg: on ? '#101614' : '#FFFFFF', color: on ? '#FFFFFF' : '#3D3F43', onClick: () => this.setState({ filter: f }) };
+    });
+
+    const visible = st.filter === 'Top3' ? this.Q.slice(0, 3) : (st.filter === 'All' ? this.Q : this.Q.filter(q => q.lv === +st.filter.slice(1)));
+    const queue = visible.map(baseQ => {
+      const q = this.q(baseQ.id);
+      const lv = LV[q.lv];
+      const deep = q.deep ? this.deep(q.id) : null;
+      const visuals = deep && deep.kpis ? deep.kpis.slice(1, 4).map((k, i) => {
+        const n = parseFloat(String(k.value).replace(/[^0-9.]/g, '')) || 40;
+        return { label: k.label, value: k.value, width: Math.min(94, Math.max(28, (n > 100 ? 62 : n * 1.12))) + '%', color: k.color || (i === 1 ? '#9B7C3A' : '#14483F') };
+      }) : [];
+      const sm = st.statuses[q.id] ? this.statusMeta[st.statuses[q.id]] : null;
+      return { rankLabel: '#' + (this.Q.indexOf(baseQ) + 1), sla: q.sla, levelName: this.t('l' + q.lv), levelColor: lv.color, levelBg: lv.bg, levelBorder: lv.border,
+        name: q.n, meta: q.meta, signal: q.sig, mismatch: q.mm, whyNow: q.why, action: q.act,
+        visuals,
+        openLabel: q.deep ? this.t('openDeep') : this.t('openCard'),
+        statusLabel: sm ? sm.label : '', statusStyle: sm ? 'display:inline-block; padding:2px 8px; border-radius:3px; font-size:10.5px; background:' + sm.bg + '; color:' + sm.color + ';' : 'display:none;',
+        onOpen: () => this.setState({ drawer: q.id }) };
+    });
+
+    const nav = [
+      { key: 'brief', label: this.t('navBrief'), count: '20' }
+    ].map(n => {
+      const on = n.key === 'brief' && st.view === 'brief';
+      return { label: n.label, count: n.count, bg: on ? '#1C2522' : 'transparent', color: on ? '#FFFFFF' : '#A8B2AE', countColor: on ? '#7E8A85' : '#5E6A66', onClick: () => this.setState({ view: 'brief', sel: null, drawer: null }) };
+    });
+
+    const eventAlerts = this.eventData().map(e => ({ id: e.id, date: e.date, shortTitle: e.title, border: st.eventSel === e.id ? '#14483F' : '#E3E0D9', bg: st.eventSel === e.id ? '#F2F7F5' : '#FFFFFF', color: st.eventSel === e.id ? '#14483F' : '#3D3F43', onSelect: () => this.setState({ view: 'events', eventSel: e.id, drawer: null }) }));
+    const selectedEvent = this.eventData().find(e => e.id === st.eventSel) || this.eventData()[0];
+    const eventClients = selectedEvent.clients.map(id => { const q = this.q(id); const lv = LV[q.lv]; return { name: q.n, levelName: this.t('l' + q.lv), levelColor: lv.color, signal: q.sig, onOpen: () => this.setState({ drawer: id, view: 'events' }) }; });
+    const eventNotes = selectedEvent.clients.flatMap(id => {
+      const q = this.q(id); const deep = q.deep ? this.deep(id) : null;
+      return (deep && deep.notes ? deep.notes.slice(0, 1) : []).map(n => ({ client: q.n, meta: n.meta, text: n.text }));
+    }).slice(0, 3);
+    const eventPath = selectedEvent.path.map((label, i) => ({ label, detail: i === 0 ? selectedEvent.date : (i === 1 ? selectedEvent.transmission : (i === 2 ? this.t('eventRelated') : this.t('eventNext'))), color: i === 0 ? '#B3261E' : (i === 1 ? '#9B7C3A' : '#14483F') }));
+
+    const out = { nav, filters, queue, isBrief: st.view === 'brief', isTopBrief: st.filter !== 'All', isAllClients: st.filter === 'All', isEvents: st.view === 'events', isClient: st.view === 'client',
+      tagline: this.t('tagline'), rmLabel: this.t('rmLabel'), rmDesk: this.t('rmDesk'), bookClients: this.t('bookClients'), bookPorts: this.t('bookPorts'), dateLine: this.t('dateLine'), briefTitle: this.t('briefTitle'), briefIntro: this.t('briefIntro'), mismatch: this.t('mismatch'), nextStep: this.t('nextStep'), backBrief: this.t('backBrief'), whyNow: this.t('whyNow'), intentCol: this.t('intentCol'), realityCol: this.t('realityCol'), confirmT: this.t('confirmT'), nextT: this.t('nextT'), openPassport: this.t('openPassport'), clientCard: this.t('clientCard'), snapT: this.t('snapT'), notesT: this.t('notesT'), posT: this.t('posT'), thInstrument: this.t('thInstrument'), thClass: this.t('thClass'), thWeight: this.t('thWeight'), thValue: this.t('thValue'), thPnl: this.t('thPnl'), thLiq: this.t('thLiq'), thAdv: this.t('thAdv'), collateral: this.t('collateral'), ladderT: this.t('ladderT'), needsT: this.t('needsT'), scenT: this.t('scenT'), scenNote: this.t('scenNote'), posImpact: this.t('posImpact'), meansT: this.t('meansT'), meetT: this.t('meetT'), meetSub: this.t('meetSub'), checkT: this.t('checkT'), checkNote: this.t('checkNote'), guardT: this.t('guardT'), riskProfile: this.t('riskProfile'), evidence: this.t('evidence'), passportT: this.t('passportT'), calcT: this.t('calcT'), inputsT: this.t('inputsT'), eventsT: this.t('eventsT'), govT: this.t('govT'), uncT: this.t('uncT'), boundT: this.t('boundT'),
+      navEvents: this.t('navEvents'), navEventsCount: this.t('navEventsCount'), navEventAlerts: this.t('navEventAlerts'), navEventClients: this.t('navEventClients'), eventsExpanded: st.eventsExpanded, eventsChevron: st.eventsExpanded ? '▾' : '▸', eventsNavBg: st.view === 'events' ? '#1C2522' : 'transparent', eventsNavColor: st.view === 'events' ? '#FFFFFF' : '#A8B2AE', eventsNavCountColor: st.view === 'events' ? '#7E8A85' : '#5E6A66', eventSubColor: st.view === 'events' ? '#FFFFFF' : '#A8B2AE', toggleEvents: () => this.setState(s => ({ eventsExpanded: !s.eventsExpanded })), openEvents: () => this.setState({ view: 'events', eventSel: st.eventSel, drawer: null }), openEventsClients: () => this.setState({ view: 'events', eventSel: st.eventSel, drawer: null }),
+      top3: this.t('top3'), allCompact: this.t('allCompact'), compactHint: this.t('compactHint'), eventTitle: this.t('eventTitle'), eventSubtitle: this.t('eventSubtitle'), eventApproved: this.t('eventApproved'), eventMap: this.t('eventMap'), eventMapHint: this.t('eventMapHint'), eventPath: this.t('eventPath'), eventRelated: this.t('eventRelated'), eventSelected: this.t('eventSelected'), eventSeverity: this.t('eventSeverity'), eventWindow: this.t('eventWindow'), eventTransmission: this.t('eventTransmission'), eventOpenClient: this.t('eventOpenClient'), eventReview: this.t('eventReview'), eventSources: this.t('eventSources'), eventNext: this.t('eventNext'), eventAlerts, E: Object.assign({}, selectedEvent, { clientCount: selectedEvent.clients.length, path: eventPath }), eventClients, eventNotes, eventNotesCount: eventNotes.length,
+      languageTitle: st.lang === 'zh' ? 'Switch to English' : '切换至中文', languageEnBg: st.lang === 'en' ? '#E8E6E0' : 'transparent', languageEnColor: st.lang === 'en' ? '#101614' : '#7E8A85', languageZhBg: st.lang === 'zh' ? '#E8E6E0' : 'transparent', languageZhColor: st.lang === 'zh' ? '#101614' : '#7E8A85', toggleLanguage: () => this.toggleLanguage(),
+      back: () => this.setState({ view: 'brief', sel: null, tab: 'brief' }),
+      drawerOpen: !!st.drawer, closeDrawer: () => this.setState({ drawer: null }),
+      passportOpen: !!st.passport, closePassport: () => this.setState({ passport: null }), stop: (e) => e.stopPropagation() };
+
+    if (st.drawer) {
+      const q = this.q(st.drawer);
+      const lv = LV[q.lv];
+      const deep = q.deep ? this.deep(q.id) : null;
+      const maxSnap = deep && deep.snapshots ? Math.max.apply(null, deep.snapshots.map(s => s[1])) : 1;
+      const drawerKpis = deep && deep.kpis ? deep.kpis.slice(0, 4).map(k => ({ label: k.label, value: k.value, color: k.color || '#17181A' })) : [
+        { label: this.t('metricPriority'), value: this.t('l' + q.lv), color: lv.color },
+        { label: this.t('metricResponse'), value: q.sla, color: '#17181A' },
+        { label: this.t('metricSources'), value: q.src.length + ' ' + this.t('sources'), color: '#6C6E72' },
+        { label: this.t('nextT'), value: q.act, color: '#14483F' }
+      ];
+      out.D = { rankLabel: '#' + (this.Q.indexOf(this.Q.find(x => x.id === q.id)) + 1), sla: q.sla, levelName: this.t('l' + q.lv), levelColor: lv.color, levelBg: lv.bg, levelBorder: lv.border,
+        name: q.n, subline: q.meta, profile: q.prof, mismatchType: q.mmType, mismatchTitle: q.mmTitle, confidence: q.conf,
+        whyNow: q.whyNow.map(t => ({ text: t })), confirm: q.confirm.map(t => ({ text: t })), next: q.next.map(t => ({ text: t })), sources: q.src.map(t => ({ text: t })),
+        kpis: drawerKpis, hasChart: !!(deep && deep.snapshots), snapshots: deep && deep.snapshots ? deep.snapshots.map((s, i) => ({ date: s[0], value: s[1].toFixed(1), h: Math.round(s[1] / maxSnap * 70) + 'px', bar: i === deep.snapshots.length - 1 ? '#14483F' : '#C3CFC9' })) : [], snapshotCount: deep && deep.snapshots ? deep.snapshots.length : 0, snapshotNote: deep ? deep.snapshotNote : '',
+        actions: this.actionSet(q.id), onPassport: () => this.setState({ passport: q.id }),
+        fullLabel: q.deep ? this.t('fullBrief') : this.t('noDeep'),
+        fullBg: q.deep ? '#14483F' : '#F2F0EA', fullColor: q.deep ? '#FFFFFF' : '#9B9DA1', fullBorder: q.deep ? '#14483F' : '#E3E0D9',
+        onOpenFull: () => { if (q.deep) this.setState({ view: 'client', sel: q.id, tab: 'brief', drawer: null, scenario: 'reset' }); } };
+    }
+
+    if (st.passport) out.P = this.passportFor(st.passport);
+
+    if (st.view === 'client' && st.sel) {
+      const q = this.q(st.sel);
+      const deep = this.deep(st.sel);
+      const lv = LV[q.lv];
+      const maxSnap = Math.max.apply(null, deep.snapshots.map(s => s[1]));
+      out.C = {
+        rankLabel: '#' + (this.Q.indexOf(this.Q.find(x => x.id === q.id)) + 1), sla: q.sla, levelName: this.t('l' + q.lv), levelColor: lv.color, levelBg: lv.bg, levelBorder: lv.border,
+        name: q.n, subline: deep.subline,
+        kpis: deep.kpis.map(k => ({ label: k.label, value: k.value, color: k.color || '#17181A' })),
+        whyNow: q.whyNow.map(t => ({ text: t })), mismatchType: q.mmType, mismatchTitle: q.mmTitle, mismatchIntent: q.intent, mismatchReality: q.reality, mismatchImpact: q.impact,
+        confirm: q.confirm.map(t => ({ text: t })), next: q.next.map(t => ({ text: t })),
+        actions: this.actionSet(q.id), openPassport: () => this.setState({ passport: q.id }),
+        profileRows: deep.profileRows,
+        snapshots: deep.snapshots.map((s, i) => ({ date: s[0], value: s[1].toFixed(1), h: Math.round(s[1] / maxSnap * 70) + 'px', bar: i === deep.snapshots.length - 1 ? '#14483F' : '#C3CFC9' })),
+        snapshotNote: deep.snapshotNote, positionsNote: deep.positionsNote,
+        holdings: deep.holdings.map(h => ({ name: h.name, cls: h.cls, w: h.w.toFixed(1) + '%', usd: this.fmt(h.usd, 0) + 'k',
+          pnl: (h.pnl > 0 ? '+' : '') + h.pnl.toFixed(1) + '%', pnlColor: h.pnl < -10 ? '#B3261E' : (h.pnl > 10 ? '#14483F' : '#6C6E72'),
+          liq: h.liq, liqColor: (h.liq === 'Illiquid' || h.liq === 'Quarterly Gate') ? '#B3261E' : '#6C6E72',
+          adv: h.adv + '%', hasFlag: !!h.flag, flag: h.flag || '', flagColor: h.flag && h.flag.indexOf('Look-through') === 0 ? '#4C6579' : '#A85D14' })),
+        hasFacility: !!deep.facility,
+        ladder: deep.ladder.map(l => ({ label: l[0], value: l[1].toFixed(1) + '%', w: l[1] + '%', color: l[2] })),
+        needs: deep.needs, notes: deep.notes
+      };
+      if (deep.facility) {
+        out.C.facility = { id: deep.facility.id, summary: deep.facility.summary, triggerLeft: (deep.facility.trigger / 100 * 100) + '%', triggerNote: deep.facility.triggerNote,
+          series: deep.facility.series.map(s => ({ date: s[0], ltv: s[1].toFixed(2) + '%', w: s[1] + '%', color: s[1] > 68 ? '#B3261E' : (s[1] > 60 ? '#A85D14' : '#5B7F72') })) };
+      }
+      const tabDefs = [['brief', this.t('tabBrief')], ['positions', this.t('tabPos')], ['scenario', this.t('tabScen')], ['meeting', this.t('tabMeet')]];
+      out.tabs = tabDefs.map(t => {
+        const on = st.tab === t[0];
+        return { label: t[1], border: on ? '#14483F' : 'transparent', color: on ? '#14483F' : '#8A8C90', onClick: () => this.setState({ tab: t[0] }) };
+      });
+      out.tabBrief = st.tab === 'brief'; out.tabPositions = st.tab === 'positions'; out.tabScenario = st.tab === 'scenario'; out.tabMeeting = st.tab === 'meeting';
+
+      const S = this.buildScenario(st.sel, deep);
+      out.S = S;
+      out.scenarioList = S.keys.map(k => {
+        const on = k === S.key;
+        return { label: deep.shocks[k].title, sub: deep.shocks[k].desc.slice(0, 62) + '…', border: on ? '#14483F' : '#E3E0D9', bg: on ? '#F2F7F5' : '#FFFFFF', color: on ? '#14483F' : '#25272A', onClick: () => this.setState({ scenario: k }) };
+      });
+
+      const appr = !!st.approved[st.sel];
+      out.M = { blocks: deep.meeting.blocks.map(b => ({ title: b.title, rule: b.rule, lines: b.lines.map(t => ({ text: t })) })),
+        checks: deep.meeting.checks.map(t => ({ text: t })), guards: deep.meeting.guards.map(t => ({ text: t })),
+        editLabel: st.editing ? this.t('editing') : this.t('editDraft'), onEdit: () => this.setState({ editing: !st.editing }),
+        approveLabel: appr ? this.t('approved') : this.t('approve'),
+        approveBg: appr ? '#14483F' : '#FFFFFF', approveColor: appr ? '#FFFFFF' : '#14483F', approveBorder: '#14483F',
+        onApprove: () => this.setState(s => ({ approved: Object.assign({}, s.approved, { [st.sel]: !s.approved[st.sel] }) })) };
+    }
+
+    return out;
+  }
+}
+</script>
+</body>
+</html>
